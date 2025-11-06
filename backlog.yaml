@@ -62,15 +62,15 @@ epics:
         assignee: ai
         priority: critical
         points: 8
-    - id: EPIC-003
-      title: Conversational Planning and Approval Loop
-      status: planned
-      description: >
-        Enable humans and AI to co-create backlog items from natural-language
-        discussions. The AI should draft, validate, and propose structured YAML
-        updates for review.
-      owner: human
-      tickets:
+  - id: EPIC-003
+    title: Conversational Planning and Approval Loop
+    status: planned
+    description: >
+      Enable humans and AI to co-create backlog items from natural-language
+      discussions. The AI should draft, validate, and propose structured YAML
+      updates for review.
+    owner: human
+    tickets:
         - id: TICKET-006
           title: Design proposal buffer format
           status: done
@@ -105,14 +105,14 @@ epics:
             validation result, and merge timestamp for full auditability.
           assignee: ai
           priority: medium
-      - id: EPIC-004
-        title: Visual Backlog UI
-        status: planned
-        description: >
-          Build a lightweight web interface to render backlog.yaml, allowing humans to
-          view, approve, and reject AI-generated tickets without using the CLI.
-        owner: human
-        tickets:
+  - id: EPIC-004
+    title: Visual Backlog UI
+    status: planned
+    description: >
+      Build a lightweight web interface to render backlog.yaml, allowing humans to
+      view, approve, and reject AI-generated tickets without using the CLI.
+    owner: human
+    tickets:
           - id: TICKET-010
             title: Build web view for backlog.yaml
             status: todo
