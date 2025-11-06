@@ -1,8 +1,7 @@
 
 version: "0.1"
 lastUpdated: "2025-01-15T00:00:00Z"
-proposedEpics: []
-proposedTickets: []
+
 proposedEpics:
   - id: EPIC-005
     title: Public Release Readiness
