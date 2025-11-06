@@ -22,10 +22,10 @@ program
   .action(async (options) => {
     try {
       const backlog = await BacklogParser.loadBacklog(options.file);
-      
+
       console.log(chalk.bold.cyan(`\n📋 ${backlog.name}`));
       console.log(chalk.gray(`Version: ${backlog.version}\n`));
-      
+
       if (backlog.epics.length === 0) {
         console.log(chalk.yellow('No epics found in backlog.'));
         return;
@@ -45,14 +45,14 @@ program
       filteredEpics.forEach((epic: Epic, index: number) => {
         const statusColor = getStatusColor(epic.status);
         const statusBadge = chalk[statusColor](` ${epic.status.toUpperCase()} `);
-        
+
         console.log(chalk.bold(`${index + 1}. Epic: ${epic.title}`));
         console.log(`   ID: ${chalk.cyan(epic.id)} ${statusBadge}`);
-        
+
         if (epic.description) {
           console.log(`   ${chalk.gray(epic.description)}`);
         }
-        
+
         if (epic.owner) {
           console.log(`   Owner: ${chalk.blue(epic.owner)}`);
         }
@@ -75,10 +75,10 @@ program
               ? chalk.gray(` [${ticket.priority}]`) 
               : '';
             const points = ticket.points ? chalk.gray(` (${ticket.points}pts)`) : '';
-            
+
             console.log(`     ${ticketIndex + 1}. ${ticket.title} ${ticketBadge}${priorityBadge}${points}`);
             console.log(`        ID: ${chalk.cyan(ticket.id)}`);
-            
+
             if (ticket.assignee) {
               console.log(`        Assignee: ${chalk.blue(ticket.assignee)}`);
             }
@@ -87,7 +87,7 @@ program
         } else {
           console.log(chalk.gray('   No tickets'));
         }
-        
+
         console.log('');
       });
 
@@ -100,7 +100,7 @@ program
         return sum + tickets.length;
       }, 0);
       console.log(chalk.bold.green(`✓ Total: ${filteredEpics.length} epics, ${totalTickets} tickets\n`));
-      
+
     } catch (error) {
       console.error(chalk.bold.red('\n✗ Error loading backlog:'));
       console.error(chalk.red(error instanceof Error ? error.message : 'Unknown error'));
@@ -116,9 +116,9 @@ program
   .action(async (options) => {
     try {
       const backlog = await BacklogParser.loadBacklog(options.file);
-      
+
       const aiTickets: Array<{ epic: Epic; ticket: Ticket }> = [];
-      
+
       // Find all tickets assigned to 'ai' with status 'todo'
       backlog.epics.forEach((epic: Epic) => {
         epic.tickets?.forEach((ticket: Ticket) => {
@@ -127,14 +127,14 @@ program
           }
         });
       });
-      
+
       if (aiTickets.length === 0) {
         console.log(chalk.yellow('\n📋 No AI tickets found with status "todo"\n'));
         return;
       }
-      
+
       console.log(chalk.bold.cyan(`\n🤖 Found ${aiTickets.length} AI ticket(s) to execute:\n`));
-      
+
       aiTickets.forEach(({ epic, ticket }, index) => {
         console.log(`${index + 1}. ${chalk.bold(ticket.title)}`);
         console.log(`   ID: ${chalk.cyan(ticket.id)}`);
@@ -145,17 +145,17 @@ program
         }
         console.log('');
       });
-      
+
       if (options.dryRun) {
         console.log(chalk.yellow('🔍 Dry run mode - no changes will be made\n'));
         return;
       }
-      
+
       console.log(chalk.bold.green('💡 Next steps:'));
       console.log('1. Review the ticket descriptions above');
       console.log('2. Implement the required changes');
       console.log('3. Use `npx bac update <TICKET-ID> done` to mark tickets complete\n');
-      
+
     } catch (error) {
       console.error(chalk.bold.red('\n✗ Error executing AI tickets:'));
       console.error(chalk.red(error instanceof Error ? error.message : 'Unknown error'));
@@ -177,7 +177,7 @@ program
   .action(async (title: string, description: string, options) => {
     try {
       console.log(chalk.cyan('\n💡 Proposing new ticket...\n'));
-      
+
       const proposedTicket = await ProposalGenerator.proposeTicket(title, description, {
         targetEpicId: options.epic,
         assignee: options.assignee,
@@ -186,7 +186,7 @@ program
         source: options.source,
         createdBy: options.createdBy,
       });
-      
+
       console.log(chalk.green(`✓ Proposed ticket ${proposedTicket.id}`));
       console.log(`  Title: ${proposedTicket.title}`);
       console.log(`  Status: ${chalk.yellow(proposedTicket.provenance.validationStatus)}`);
@@ -195,7 +195,7 @@ program
       }
       console.log(`  Created by: ${proposedTicket.provenance.createdBy}`);
       console.log(chalk.gray(`\n💾 Saved to proposals.yaml\n`));
-      
+
     } catch (error) {
       console.error(chalk.bold.red('\n✗ Error proposing ticket:'));
       console.error(chalk.red(error instanceof Error ? error.message : 'Unknown error'));
@@ -214,19 +214,19 @@ program
   .action(async (title: string, description: string, options) => {
     try {
       console.log(chalk.cyan('\n💡 Proposing new epic...\n'));
-      
+
       const proposedEpic = await ProposalGenerator.proposeEpic(title, description, {
         owner: options.owner,
         source: options.source,
         createdBy: options.createdBy,
       });
-      
+
       console.log(chalk.green(`✓ Proposed epic ${proposedEpic.id}`));
       console.log(`  Title: ${proposedEpic.title}`);
       console.log(`  Status: ${chalk.yellow(proposedEpic.provenance.validationStatus)}`);
       console.log(`  Created by: ${proposedEpic.provenance.createdBy}`);
       console.log(chalk.gray(`\n💾 Saved to proposals.yaml\n`));
-      
+
     } catch (error) {
       console.error(chalk.bold.red('\n✗ Error proposing epic:'));
       console.error(chalk.red(error instanceof Error ? error.message : 'Unknown error'));
@@ -241,10 +241,10 @@ program
   .action(async (options) => {
     try {
       const proposals = await ProposalGenerator.loadProposals(options.file);
-      
+
       console.log(chalk.bold.cyan('\n📝 Proposals'));
       console.log(chalk.gray(`Last updated: ${proposals.lastUpdated}\n`));
-      
+
       if (proposals.proposedEpics.length === 0 && proposals.proposedTickets.length === 0) {
         console.log(chalk.yellow('No proposals found.\n'));
         return;
@@ -288,7 +288,7 @@ program
         });
         console.log('');
       }
-      
+
     } catch (error) {
       console.error(chalk.bold.red('\n✗ Error loading proposals:'));
       console.error(chalk.red(error instanceof Error ? error.message : 'Unknown error'));
@@ -306,60 +306,55 @@ program
     try {
       const fs = require('fs');
       const YAML = require('yaml');
-      
+
       const proposals = await ProposalGenerator.loadProposals(options.proposals);
       const backlog = await BacklogParser.loadBacklog(options.backlog);
-      
+
       const proposalIndex = proposals.proposedTickets.findIndex(t => t.id === id);
       if (proposalIndex === -1) {
         console.error(chalk.red(`✗ Proposed ticket not found: ${id}`));
         process.exit(1);
       }
-      
+
       const proposedTicket = proposals.proposedTickets[proposalIndex];
-      
+
       if (proposedTicket.provenance.validationStatus !== 'valid') {
         console.error(chalk.red(`✗ Cannot approve invalid ticket: ${id}`));
         console.error(chalk.red(`  Errors: ${proposedTicket.provenance.validationErrors?.join(', ')}`));
         process.exit(1);
       }
-      
+
       // Remove provenance metadata for backlog, but preserve createdAt and add approvedAt
       const { provenance, targetEpicId, ...ticketData } = proposedTicket;
       ticketData.createdAt = provenance.createdAt;
       ticketData.approvedAt = new Date().toISOString();
-      
-      // Find target epic or add to first active epic
+
+      // Find target epic or add to unassigned tickets if no epic assigned
       let targetEpic = backlog.epics.find(e => e.id === targetEpicId);
-      if (!targetEpic) {
-        targetEpic = backlog.epics.find(e => e.status === 'active');
-      }
-      if (!targetEpic && backlog.epics.length > 0) {
-        targetEpic = backlog.epics[0];
-      }
       
-      if (!targetEpic) {
-        console.error(chalk.red(`✗ No epic found to add ticket to`));
-        process.exit(1);
+      if (targetEpic) {
+        if (!targetEpic.tickets) {
+          targetEpic.tickets = [];
+        }
+        targetEpic.tickets.push(ticketData);
+        console.log(chalk.green(`✓ Approved ticket ${id}`));
+        console.log(`  Added to epic: ${targetEpic.id} - ${targetEpic.title}`);
+      } else {
+        if (!backlog.unassignedTickets) {
+          backlog.unassignedTickets = [];
+        }
+        backlog.unassignedTickets.push(ticketData);
       }
-      
-      if (!targetEpic.tickets) {
-        targetEpic.tickets = [];
-      }
-      
-      targetEpic.tickets.push(ticketData);
-      
+
       // Remove from proposals
       proposals.proposedTickets.splice(proposalIndex, 1);
       proposals.lastUpdated = new Date().toISOString();
-      
+
       // Save both files
       fs.writeFileSync(options.backlog, YAML.stringify(backlog), 'utf-8');
       fs.writeFileSync(options.proposals, YAML.stringify(proposals), 'utf-8');
-      
-      console.log(chalk.green(`✓ Approved ticket ${id}`));
-      console.log(`  Added to epic: ${targetEpic.id} - ${targetEpic.title}`);
-      
+
+
     } catch (error) {
       console.error(chalk.bold.red('\n✗ Error approving ticket:'));
       console.error(chalk.red(error instanceof Error ? error.message : 'Unknown error'));
@@ -377,42 +372,42 @@ program
     try {
       const fs = require('fs');
       const YAML = require('yaml');
-      
+
       const proposals = await ProposalGenerator.loadProposals(options.proposals);
       const backlog = await BacklogParser.loadBacklog(options.backlog);
-      
+
       const proposalIndex = proposals.proposedEpics.findIndex(e => e.id === id);
       if (proposalIndex === -1) {
         console.error(chalk.red(`✗ Proposed epic not found: ${id}`));
         process.exit(1);
       }
-      
+
       const proposedEpic = proposals.proposedEpics[proposalIndex];
-      
+
       if (proposedEpic.provenance.validationStatus !== 'valid') {
         console.error(chalk.red(`✗ Cannot approve invalid epic: ${id}`));
         console.error(chalk.red(`  Errors: ${proposedEpic.provenance.validationErrors?.join(', ')}`));
         process.exit(1);
       }
-      
+
       // Remove provenance metadata for backlog, but preserve createdAt and add approvedAt
       const { provenance, ...epicData } = proposedEpic;
       epicData.createdAt = provenance.createdAt;
       epicData.approvedAt = new Date().toISOString();
-      
+
       backlog.epics.push(epicData);
-      
+
       // Remove from proposals
       proposals.proposedEpics.splice(proposalIndex, 1);
       proposals.lastUpdated = new Date().toISOString();
-      
+
       // Save both files
       fs.writeFileSync(options.backlog, YAML.stringify(backlog), 'utf-8');
       fs.writeFileSync(options.proposals, YAML.stringify(proposals), 'utf-8');
-      
+
       console.log(chalk.green(`✓ Approved epic ${id}`));
       console.log(`  Added to backlog`);
-      
+
     } catch (error) {
       console.error(chalk.bold.red('\n✗ Error approving epic:'));
       console.error(chalk.red(error instanceof Error ? error.message : 'Unknown error'));
@@ -429,12 +424,12 @@ program
     try {
       const fs = require('fs');
       const YAML = require('yaml');
-      
+
       const proposals = await ProposalGenerator.loadProposals(options.proposals);
-      
+
       const ticketIndex = proposals.proposedTickets.findIndex(t => t.id === id);
       const epicIndex = proposals.proposedEpics.findIndex(e => e.id === id);
-      
+
       if (ticketIndex !== -1) {
         proposals.proposedTickets.splice(ticketIndex, 1);
         proposals.lastUpdated = new Date().toISOString();
@@ -449,7 +444,7 @@ program
         console.error(chalk.red(`✗ Proposed item not found: ${id}`));
         process.exit(1);
       }
-      
+
     } catch (error) {
       console.error(chalk.bold.red('\n✗ Error rejecting proposal:'));
       console.error(chalk.red(error instanceof Error ? error.message : 'Unknown error'));
@@ -466,9 +461,9 @@ program
   .action(async (id: string, status: string, options) => {
     try {
       const backlog = await BacklogParser.loadBacklog(options.file);
-      
+
       let found = false;
-      
+
       // Update epic status
       backlog.epics.forEach((epic: Epic) => {
         if (epic.id === id) {
@@ -476,7 +471,7 @@ program
           found = true;
           console.log(chalk.green(`✓ Updated ${id} status to ${status}`));
         }
-        
+
         // Update ticket status
         epic.tickets?.forEach((ticket: Ticket) => {
           if (ticket.id === id) {
@@ -486,18 +481,18 @@ program
           }
         });
       });
-      
+
       if (!found) {
         console.error(chalk.red(`✗ ID not found: ${id}`));
         process.exit(1);
       }
-      
+
       // Write back to file
       const fs = require('fs');
       const YAML = require('yaml');
       const updatedYaml = YAML.stringify(backlog);
       fs.writeFileSync(options.file, updatedYaml, 'utf-8');
-      
+
     } catch (error) {
       console.error(chalk.bold.red('\n✗ Error updating backlog:'));
       console.error(chalk.red(error instanceof Error ? error.message : 'Unknown error'));
@@ -505,7 +500,7 @@ program
     }
   });
 
-function getStatusColor(status: string): 'yellow' | 'green' | 'blue' | 'gray' {
+function getStatusColor(status: string): 'yellow' | 'blue' | 'green' | 'gray' {
   switch (status) {
     case 'planned': return 'yellow';
     case 'active': return 'blue';

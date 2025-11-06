@@ -33,24 +33,24 @@ export async function POST(request: Request) {
     ticketData.createdAt = provenance.createdAt;
     ticketData.approvedAt = new Date().toISOString();
     
-    // Find target epic or add to first active epic
-    let targetEpic = backlog.epics.find(e => e.id === targetEpicId);
-    if (!targetEpic) {
-      targetEpic = backlog.epics.find(e => e.status === 'active');
+    // Find target epic if specified
+    if (targetEpicId) {
+      const targetEpic = backlog.epics.find(e => e.id === targetEpicId);
+      if (targetEpic) {
+        if (!targetEpic.tickets) {
+          targetEpic.tickets = [];
+        }
+        targetEpic.tickets.push(ticketData);
+      } else {
+        return NextResponse.json({ error: `Epic ${targetEpicId} not found` }, { status: 400 });
+      }
+    } else {
+      // No epic specified - add to unassigned tickets
+      if (!backlog.unassignedTickets) {
+        backlog.unassignedTickets = [];
+      }
+      backlog.unassignedTickets.push(ticketData);
     }
-    if (!targetEpic && backlog.epics.length > 0) {
-      targetEpic = backlog.epics[0];
-    }
-    
-    if (!targetEpic) {
-      return NextResponse.json({ error: 'No epic found to add ticket to' }, { status: 400 });
-    }
-    
-    if (!targetEpic.tickets) {
-      targetEpic.tickets = [];
-    }
-    
-    targetEpic.tickets.push(ticketData);
     
     // Remove from proposals
     proposals.proposedTickets.splice(proposalIndex, 1);

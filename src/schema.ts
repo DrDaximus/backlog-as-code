@@ -30,6 +30,7 @@ export const BacklogSchema = z.object({
   name: z.string().min(1, 'Backlog name is required'),
   version: z.string().default('1.0'),
   epics: z.array(EpicSchema),
+  unassignedTickets: z.array(TicketSchema).optional().default([]),
 });
 
 export type Ticket = z.infer<typeof TicketSchema>;
