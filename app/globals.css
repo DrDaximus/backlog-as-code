@@ -232,6 +232,23 @@ body {
   line-height: 1.6;
 }
 
+.expand-btn {
+  background: none;
+  border: none;
+  color: #7a9d96;
+  font-size: 0.8rem;
+  cursor: pointer;
+  padding: 0.25rem 0;
+  margin-top: 0.5rem;
+  font-weight: 500;
+  transition: color 0.2s;
+}
+
+.expand-btn:hover {
+  color: #6a8d86;
+  text-decoration: underline;
+}
+
 .summary {
   background: #7a9d96;
   padding: 2rem;

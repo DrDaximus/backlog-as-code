@@ -15,7 +15,25 @@ export default function Home() {
   );
   const [hideCompleted, setHideCompleted] = useState(false);
   const [hideDone, setHideDone] = useState(false);
+  const [expandedTickets, setExpandedTickets] = useState<Set<string>>(new Set());
   const isInitialLoad = useRef(true);
+
+  const toggleTicketDescription = (ticketId: string) => {
+    setExpandedTickets(prev => {
+      const newSet = new Set(prev);
+      if (newSet.has(ticketId)) {
+        newSet.delete(ticketId);
+      } else {
+        newSet.add(ticketId);
+      }
+      return newSet;
+    });
+  };
+
+  const truncateDescription = (description: string, maxLength: number = 100) => {
+    if (description.length <= maxLength) return description;
+    return description.substring(0, maxLength) + '...';
+  };
 
   const loadBacklog = async () => {
     try {
@@ -409,8 +427,20 @@ export default function Home() {
                       </div>
 
                       {ticket.description && (
-                        <div className="ticket-description">
-                          {ticket.description}
+                        <div>
+                          <div className="ticket-description">
+                            {expandedTickets.has(ticket.id)
+                              ? ticket.description
+                              : truncateDescription(ticket.description)}
+                          </div>
+                          {ticket.description.length > 100 && (
+                            <button
+                              className="expand-btn"
+                              onClick={() => toggleTicketDescription(ticket.id)}
+                            >
+                              {expandedTickets.has(ticket.id) ? '▲ Show less' : '▼ Show more'}
+                            </button>
+                          )}
                         </div>
                       )}
                     </div>
@@ -607,8 +637,20 @@ export default function Home() {
                   </div>
 
                   {ticket.description && (
-                    <div className="ticket-description">
-                      {ticket.description}
+                    <div>
+                      <div className="ticket-description">
+                        {expandedTickets.has(ticket.id)
+                          ? ticket.description
+                          : truncateDescription(ticket.description)}
+                      </div>
+                      {ticket.description.length > 100 && (
+                        <button
+                          className="expand-btn"
+                          onClick={() => toggleTicketDescription(ticket.id)}
+                        >
+                          {expandedTickets.has(ticket.id) ? '▲ Show less' : '▼ Show more'}
+                        </button>
+                      )}
                     </div>
                   )}
 
