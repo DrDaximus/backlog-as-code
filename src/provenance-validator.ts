@@ -90,6 +90,22 @@ export class ProvenanceValidator {
   }
 
   /**
+   * Track modification to a proposal
+   */
+  static trackModification(
+    provenance: Provenance,
+    modifiedBy: 'ai' | 'human',
+    reason?: string
+  ): Provenance {
+    return {
+      ...provenance,
+      lastModifiedAt: new Date().toISOString(),
+      lastModifiedBy: modifiedBy,
+      modificationReason: reason,
+    };
+  }
+
+  /**
    * Audit trail formatter for logging
    */
   static formatAuditTrail(provenance: Provenance, itemId: string, itemType: 'ticket' | 'epic'): string {
@@ -102,6 +118,16 @@ export class ProvenanceValidator {
 
     if (provenance.source) {
       lines.push(`Source: ${provenance.source}`);
+    }
+
+    if (provenance.lastModifiedAt) {
+      lines.push(`Last modified: ${provenance.lastModifiedAt}`);
+      if (provenance.lastModifiedBy) {
+        lines.push(`Modified by: ${provenance.lastModifiedBy}`);
+      }
+      if (provenance.modificationReason) {
+        lines.push(`Reason: ${provenance.modificationReason}`);
+      }
     }
 
     if (provenance.validationErrors && provenance.validationErrors.length > 0) {

@@ -633,6 +633,22 @@ export default function Home() {
                       Source: {ticket.provenance.source}
                     </div>
                   )}
+                  {ticket.provenance.lastModifiedAt && (
+                    <div
+                      style={{
+                        fontSize: "0.85rem",
+                        color: "#ff8c00",
+                        marginTop: "0.25rem",
+                        fontStyle: "italic",
+                      }}
+                    >
+                      Modified by: {ticket.provenance.lastModifiedBy} at{" "}
+                      {new Date(ticket.provenance.lastModifiedAt).toLocaleString()}
+                      {ticket.provenance.modificationReason && (
+                        <span> - {ticket.provenance.modificationReason}</span>
+                      )}
+                    </div>
+                  )}
                   {ticket.provenance.validationErrors &&
                     ticket.provenance.validationErrors.length > 0 && (
                       <div

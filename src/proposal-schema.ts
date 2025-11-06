@@ -11,6 +11,9 @@ const ProvenanceSchema = z.object({
   source: z.string().optional(), // e.g., "chat-2025-01-15", "commit-abc123"
   validationStatus: z.enum(['valid', 'invalid', 'pending']),
   validationErrors: z.array(z.string()).optional(),
+  lastModifiedAt: z.string().optional(), // ISO 8601 timestamp
+  lastModifiedBy: z.enum(['ai', 'human']).optional(),
+  modificationReason: z.string().optional(),
 });
 
 /**

@@ -51,6 +51,9 @@ proposedTickets:
 - **source**: Optional context (chat session ID, commit hash, etc.)
 - **validationStatus**: "valid", "invalid", or "pending"
 - **validationErrors**: Array of error messages (if invalid)
+- **lastModifiedAt**: ISO 8601 timestamp (optional, tracks when proposal was edited)
+- **lastModifiedBy**: Either "ai" or "human" (optional, who made the modification)
+- **modificationReason**: String explaining why the proposal was modified (optional)
 
 ## Workflow
 
