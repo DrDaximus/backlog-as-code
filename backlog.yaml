@@ -115,7 +115,7 @@ epics:
     tickets:
       - id: TICKET-010
         title: Build web view for backlog.yaml
-        status: todo
+        status: done
         description: >
           Create a minimal Next.js app that reads backlog.yaml via the parser
           and displays epics and tickets in a clean visual layout.
