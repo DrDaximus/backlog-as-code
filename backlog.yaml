@@ -99,7 +99,7 @@ epics:
         priority: medium
       - id: TICKET-009
         title: Track provenance and validation
-        status: todo
+        status: done
         description: >
           Automatically append metadata for who/what created each ticket,
           validation result, and merge timestamp for full auditability.
