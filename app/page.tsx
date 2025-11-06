@@ -1,27 +1,39 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
-import { BacklogParser } from '../src/parser';
-import type { Backlog } from '../src/schema';
+import { useState, useEffect, useRef } from 'react';
+import type { Backlog, EpicStatus, TicketStatus } from '../src/schema';
 
 export default function Home() {
   const [backlog, setBacklog] = useState<Backlog | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [lastSync, setLastSync] = useState<Date>(new Date());
+  const isInitialLoad = useRef(true);
 
   const loadBacklog = async () => {
     try {
-      setLoading(true);
-      const data = await BacklogParser.loadBacklog('backlog.yaml');
+      if (isInitialLoad.current) {
+        setLoading(true);
+      }
+      const response = await fetch('/api/backlog');
+      
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to load backlog');
+      }
+      
+      const data = await response.json();
       setBacklog(data);
       setError(null);
       setLastSync(new Date());
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unknown error occurred');
     } finally {
-      setLoading(false);
+      if (isInitialLoad.current) {
+        setLoading(false);
+        isInitialLoad.current = false;
+      }
     }
   };
 
@@ -36,7 +48,7 @@ export default function Home() {
     return () => clearInterval(interval);
   }, []);
 
-  const updateStatus = async (id: string, status: string) => {
+  const updateStatus = async (id: string, status: EpicStatus | TicketStatus) => {
     // Store previous state for rollback
     const previousBacklog = backlog;
     
@@ -46,12 +58,12 @@ export default function Home() {
         const updatedBacklog = { ...backlog };
         updatedBacklog.epics = updatedBacklog.epics.map((epic) => {
           if (epic.id === id) {
-            return { ...epic, status };
+            return { ...epic, status: status as EpicStatus };
           }
           return {
             ...epic,
             tickets: epic.tickets?.map((ticket) => 
-              ticket.id === id ? { ...ticket, status } : ticket
+              ticket.id === id ? { ...ticket, status: status as TicketStatus } : ticket
             ),
           };
         });

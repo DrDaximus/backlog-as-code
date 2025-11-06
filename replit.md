@@ -44,9 +44,22 @@ Preferred communication style: Simple, everyday language.
 ### Project Structure
 ```
 src/
-├── index.ts      # CLI commands and presentation logic
-├── parser.ts     # File loading and YAML parsing
-└── schema.ts     # Type definitions and validation rules
+├── index.ts              # CLI commands and presentation logic
+├── parser.ts             # File loading and YAML parsing
+├── schema.ts             # Type definitions and validation rules
+├── proposal-generator.ts # AI proposal generation (future feature)
+└── proposal-schema.ts    # Proposal validation schemas
+
+app/
+├── page.tsx              # Main React UI component (client-side)
+├── layout.tsx            # Next.js app layout
+├── globals.css           # Global styles
+└── api/
+    ├── backlog/route.ts  # GET endpoint for loading backlog
+    └── update/route.ts   # POST endpoint for updating statuses
+
+bin/
+└── bac.js                # Executable entry point for CLI
 ```
 
 **Design Pattern**: Clear separation of concerns
@@ -63,6 +76,9 @@ src/
 ## External Dependencies
 
 ### Runtime Dependencies
+- **next** (v16.0.1): React framework for server-side rendering and routing
+- **react** (v19.2.0): UI library for building interactive components
+- **react-dom** (v19.2.0): React rendering for web browsers
 - **commander** (v11.1.0): CLI framework for building the command-line interface
 - **chalk** (v4.1.2): Terminal string styling for colored output (Note: v4 for CommonJS compatibility)
 - **yaml** (v2.8.1): YAML parsing and stringification
@@ -78,14 +94,46 @@ src/
 - **No Database**: Uses file-based storage exclusively
 - **No External Services**: Fully offline tool with no API integrations or cloud dependencies
 
+## Web UI Architecture
+
+### Next.js Application
+- **Framework**: Next.js 16 with React 19 and TypeScript
+- **Structure**: App Router with API routes for server-side operations
+- **Port Configuration**: Runs on port 5000, bound to 0.0.0.0 for Replit compatibility
+
+### API Architecture
+- **GET /api/backlog**: Server-side endpoint that uses BacklogParser to load and return backlog data
+- **POST /api/update**: Server-side endpoint to update epic/ticket statuses with Zod validation
+- **Validation**: All status updates are validated against Zod schemas before writing to YAML
+- **Error Handling**: Returns appropriate HTTP status codes (400 for validation errors, 404 for not found, 500 for server errors)
+
+### Client-Side Architecture
+- **Polling**: UI refreshes every 2 seconds to sync with CLI changes
+- **Loading Strategy**: Uses ref-based flag (isInitialLoad) to show loading spinner only on first load, preventing flicker during polling
+- **Optimistic Updates**: UI updates immediately when user clicks status buttons, with rollback on error
+- **Type Safety**: All status updates use typed unions (EpicStatus | TicketStatus) to prevent invalid values
+
+### Server/Client Separation
+- **BacklogParser**: Used only on server side (Node.js fs module)
+- **Client Components**: Fetch data via API endpoints, no direct file system access
+- **Shared Types**: Zod schemas export TypeScript types used by both client and server
+
 ## Recent Changes
 
-### 2025-11-06: Initial Implementation
+### 2025-11-06: Web UI Implementation
+- Created Next.js web application with interactive backlog viewer
+- Implemented server-side API routes for loading and updating backlog
+- Added real-time polling to sync UI with CLI changes
+- Fixed loading flicker issue using ref-based initial load tracking
+- Added comprehensive type safety and validation for status updates
+- Configured Next.js to bind to 0.0.0.0:5000 for Replit webview compatibility
+
+### 2025-11-06: Initial CLI Implementation
 - Created modular TypeScript CLI structure with schema, parser, and CLI layers
 - Implemented `list` command to display all epics and tickets with formatted output
 - Added comprehensive error handling for file reading, YAML parsing, and schema validation
 - Included sample `backlog.yaml` with 3 epics and 7 tickets demonstrating all features
-- Set up workflow to run the CLI list command
+- Fixed shebang positioning in bin/bac.js to enable proper executable execution
 
 ## Future Enhancements
 

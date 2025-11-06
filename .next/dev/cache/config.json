@@ -1,5 +1,7 @@
 {
 	"telemetry": {
-		"notifiedAt": "1762437723473"
+		"notifiedAt": "1762437723473",
+		"anonymousId": "ad781cf05d0c2f1ec5394edc495313be1f9482aeeaa64b957b07f1fd8a1fd7e8",
+		"salt": "ae5da013eb29f30ad0d3fdcfa8426c1a"
 	}
 }

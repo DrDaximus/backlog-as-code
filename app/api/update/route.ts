@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import fs from 'fs';
 import YAML from 'yaml';
 import { BacklogParser } from '../../../src/parser';
+import { EpicStatusSchema, TicketStatusSchema } from '../../../src/schema';
 
 export async function POST(request: NextRequest) {
   try {
@@ -18,20 +19,40 @@ export async function POST(request: NextRequest) {
     const backlog = await BacklogParser.loadBacklog('backlog.yaml');
     let found = false;
 
-    // Update epic or ticket status
-    backlog.epics.forEach((epic) => {
+    // First pass: find the item and validate status
+    for (const epic of backlog.epics) {
       if (epic.id === id) {
+        const result = EpicStatusSchema.safeParse(status);
+        if (!result.success) {
+          return NextResponse.json(
+            { error: `Invalid epic status: ${status}. Must be one of: planned, active, completed, archived` },
+            { status: 400 }
+          );
+        }
         epic.status = status;
         found = true;
+        break;
       }
 
-      epic.tickets?.forEach((ticket) => {
-        if (ticket.id === id) {
-          ticket.status = status;
-          found = true;
+      if (epic.tickets) {
+        for (const ticket of epic.tickets) {
+          if (ticket.id === id) {
+            const result = TicketStatusSchema.safeParse(status);
+            if (!result.success) {
+              return NextResponse.json(
+                { error: `Invalid ticket status: ${status}. Must be one of: todo, in-progress, done, blocked` },
+                { status: 400 }
+              );
+            }
+            ticket.status = status;
+            found = true;
+            break;
+          }
         }
-      });
-    });
+      }
+      
+      if (found) break;
+    }
 
     if (!found) {
       return NextResponse.json(

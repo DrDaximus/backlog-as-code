@@ -31,3 +31,6 @@ export const BacklogSchema = z.object({
 export type Ticket = z.infer<typeof TicketSchema>;
 export type Epic = z.infer<typeof EpicSchema>;
 export type Backlog = z.infer<typeof BacklogSchema>;
+
+export type TicketStatus = z.infer<typeof TicketStatusSchema>;
+export type EpicStatus = z.infer<typeof EpicStatusSchema>;
