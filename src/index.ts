@@ -17,6 +17,8 @@ program
   .command('list')
   .description('List all epics and tickets from the backlog')
   .option('-f, --file <path>', 'Path to backlog YAML file', 'backlog.yaml')
+  .option('--hide-completed', 'Hide completed epics')
+  .option('--hide-done', 'Hide done tickets')
   .action(async (options) => {
     try {
       const backlog = await BacklogParser.loadBacklog(options.file);
@@ -29,7 +31,18 @@ program
         return;
       }
 
-      backlog.epics.forEach((epic: Epic, index: number) => {
+      // Filter epics based on options
+      let filteredEpics = backlog.epics;
+      if (options.hideCompleted) {
+        filteredEpics = filteredEpics.filter(epic => epic.status !== 'completed');
+      }
+
+      if (filteredEpics.length === 0) {
+        console.log(chalk.yellow('No epics match the filter criteria.'));
+        return;
+      }
+
+      filteredEpics.forEach((epic: Epic, index: number) => {
         const statusColor = getStatusColor(epic.status);
         const statusBadge = chalk[statusColor](` ${epic.status.toUpperCase()} `);
         
@@ -45,8 +58,17 @@ program
         }
 
         if (epic.tickets && epic.tickets.length > 0) {
-          console.log(chalk.gray(`   Tickets (${epic.tickets.length}):`));
-          epic.tickets.forEach((ticket: Ticket, ticketIndex: number) => {
+          // Filter tickets based on options
+          let filteredTickets = epic.tickets;
+          if (options.hideDone) {
+            filteredTickets = filteredTickets.filter(ticket => ticket.status !== 'done');
+          }
+
+          if (filteredTickets.length === 0) {
+            console.log(chalk.gray('   No tickets match filter'));
+          } else {
+            console.log(chalk.gray(`   Tickets (${filteredTickets.length}):`));
+            filteredTickets.forEach((ticket: Ticket, ticketIndex: number) => {
             const ticketStatusColor = getTicketStatusColor(ticket.status);
             const ticketBadge = chalk[ticketStatusColor](` ${ticket.status} `);
             const priorityBadge = ticket.priority 
@@ -60,7 +82,8 @@ program
             if (ticket.assignee) {
               console.log(`        Assignee: ${chalk.blue(ticket.assignee)}`);
             }
-          });
+            });
+          }
         } else {
           console.log(chalk.gray('   No tickets'));
         }
@@ -68,8 +91,15 @@ program
         console.log('');
       });
 
-      const totalTickets = backlog.epics.reduce((sum, epic) => sum + (epic.tickets?.length || 0), 0);
-      console.log(chalk.bold.green(`✓ Total: ${backlog.epics.length} epics, ${totalTickets} tickets\n`));
+      // Calculate totals based on filtered results
+      const totalTickets = filteredEpics.reduce((sum, epic) => {
+        let tickets = epic.tickets || [];
+        if (options.hideDone) {
+          tickets = tickets.filter(t => t.status !== 'done');
+        }
+        return sum + tickets.length;
+      }, 0);
+      console.log(chalk.bold.green(`✓ Total: ${filteredEpics.length} epics, ${totalTickets} tickets\n`));
       
     } catch (error) {
       console.error(chalk.bold.red('\n✗ Error loading backlog:'));
