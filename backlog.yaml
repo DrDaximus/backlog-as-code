@@ -73,7 +73,7 @@ epics:
     tickets:
       - id: TICKET-006
         title: Design proposal buffer format
-        status: todo
+        status: done
         description: >
           Create a lightweight YAML schema (e.g. proposals.yaml) that stores new
           epics/tickets before human approval. Include metadata for validation
