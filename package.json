@@ -4,7 +4,7 @@
   "description": "A CLI tool for managing product backlogs in YAML files",
   "main": "src/index.ts",
   "bin": {
-    "bac": "./src/index.ts"
+    "bac": "./bin/bac.js"
   },
   "scripts": {
     "start": "ts-node src/index.ts",
