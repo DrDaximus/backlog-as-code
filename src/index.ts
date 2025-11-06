@@ -166,20 +166,20 @@ program
 program
   .command('propose-ticket')
   .description('Propose a new ticket for review')
+  .argument('<epic-id>', 'Target epic ID (use "none" for unassigned)')
   .argument('<title>', 'Ticket title')
   .argument('<description>', 'Ticket description')
-  .option('-e, --epic <id>', 'Target epic ID')
   .option('-a, --assignee <name>', 'Assignee name')
   .option('-p, --priority <level>', 'Priority: low, medium, high, critical')
   .option('--points <number>', 'Story points', parseInt)
   .option('-s, --source <context>', 'Source context (e.g., chat session, commit hash)')
   .option('--created-by <who>', 'Creator: ai or human', 'ai')
-  .action(async (title: string, description: string, options) => {
+  .action(async (epicId: string, title: string, description: string, options) => {
     try {
       console.log(chalk.cyan('\n💡 Proposing new ticket...\n'));
 
       const proposedTicket = await ProposalGenerator.proposeTicket(title, description, {
-        targetEpicId: options.epic,
+        targetEpicId: epicId === 'none' ? undefined : epicId,
         assignee: options.assignee,
         priority: options.priority,
         points: options.points,
