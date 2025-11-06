@@ -67,6 +67,89 @@ npx bac list --hide-completed --hide-done
 - Assignee details
 - Summary statistics (updated based on active filters)
 
+### `propose-ticket` - Propose a New Ticket
+
+Propose a new ticket for review before adding it to the backlog.
+
+**Usage:**
+```bash
+npx bac propose-ticket <EPIC-ID> <title> <description>
+```
+
+**Examples:**
+```bash
+# Propose a ticket for an existing epic
+npx bac propose-ticket EPIC-005 "Build static landing page" "Create a simple static landing page explaining BAC, its benefits, and how to get started. Deploy on Replit Static Deployments." --assignee="human" --priority="low" --points=3 --created-by="human"
+
+# Propose a ticket without an epic (will go to unassigned tickets)
+npx bac propose-ticket none "Setup CI/CD pipeline" "Configure automated testing and deployment" --assignee="ai" --priority="high"
+```
+
+**Options:**
+- `-a, --assignee <name>`: Assignee name (e.g., "ai" or "human")
+- `-p, --priority <level>`: Priority level (low, medium, high, critical)
+- `--points <number>`: Story points
+- `-s, --source <context>`: Source context (e.g., chat session, commit hash)
+- `--created-by <who>`: Creator - "ai" or "human" (default: "ai")
+
+**Note:** Use "none" as the epic ID if you want the ticket to be unassigned initially.
+
+### `propose-epic` - Propose a New Epic
+
+Propose a new epic for review before adding it to the backlog.
+
+**Usage:**
+```bash
+npx bac propose-epic <title> <description>
+```
+
+**Examples:**
+```bash
+# Propose a new epic
+npx bac propose-epic "Public Release Readiness" "Prepare the project for public release with documentation and examples" --owner="human" --created-by="human"
+```
+
+**Options:**
+- `-o, --owner <name>`: Owner name
+- `-s, --source <context>`: Source context
+- `--created-by <who>`: Creator - "ai" or "human" (default: "ai")
+
+### `list-proposals` - View Proposed Items
+
+View all proposed epics and tickets that are pending approval.
+
+**Usage:**
+```bash
+npx bac list-proposals
+```
+
+### `approve-ticket` - Approve a Proposed Ticket
+
+Approve a proposed ticket and merge it into the backlog.
+
+**Usage:**
+```bash
+npx bac approve-ticket <TICKET-ID>
+```
+
+### `approve-epic` - Approve a Proposed Epic
+
+Approve a proposed epic and merge it into the backlog.
+
+**Usage:**
+```bash
+npx bac approve-epic <EPIC-ID>
+```
+
+### `reject` - Reject a Proposal
+
+Reject a proposed epic or ticket.
+
+**Usage:**
+```bash
+npx bac reject <ID>
+```
+
 ### `update` - Change Status
 
 Updates the status of any ticket or epic.
