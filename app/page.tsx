@@ -13,6 +13,8 @@ export default function Home() {
   const [activeTab, setActiveTab] = useState<"backlog" | "proposals">(
     "backlog",
   );
+  const [hideCompleted, setHideCompleted] = useState(false);
+  const [hideDone, setHideDone] = useState(false);
   const isInitialLoad = useRef(true);
 
   const loadBacklog = async () => {
@@ -207,14 +209,34 @@ export default function Home() {
   return (
     <div className="container">
       <div className="header">
-        <h1>📋 {backlog.name}</h1>
+        <h1>{backlog.name}</h1>
         <div className="version">
           Version: {backlog.version}
           <span
             style={{ marginLeft: "1rem", fontSize: "0.85rem", color: "#666" }}
           >
-            🔄 Last synced: {lastSync.toLocaleTimeString()}
+            Last synced: {lastSync.toLocaleTimeString()}
           </span>
+        </div>
+        <div style={{ display: "flex", gap: "1rem", marginTop: "1rem" }}>
+          <label style={{ display: "flex", alignItems: "center", gap: "0.5rem", cursor: "pointer" }}>
+            <input
+              type="checkbox"
+              checked={hideCompleted}
+              onChange={(e) => setHideCompleted(e.target.checked)}
+              style={{ cursor: "pointer" }}
+            />
+            <span style={{ fontSize: "0.9rem", color: "#555" }}>Hide completed epics</span>
+          </label>
+          <label style={{ display: "flex", alignItems: "center", gap: "0.5rem", cursor: "pointer" }}>
+            <input
+              type="checkbox"
+              checked={hideDone}
+              onChange={(e) => setHideDone(e.target.checked)}
+              style={{ cursor: "pointer" }}
+            />
+            <span style={{ fontSize: "0.9rem", color: "#555" }}>Hide done tickets</span>
+          </label>
         </div>
       </div>
 
@@ -266,12 +288,14 @@ export default function Home() {
 
       {activeTab === "backlog" && (
         <>
-          {backlog.epics.map((epic, epicIndex) => (
+          {backlog.epics
+            .filter(epic => !hideCompleted || (epic.status !== "completed" && epic.status !== "archived"))
+            .map((epic, epicIndex) => (
             <div key={epic.id} className="epic">
               <div className="epic-header">
                 <div>
                   <span className="epic-title">
-                    {epicIndex + 1}. {epic.title}
+                    Epic {epicIndex + 1}. {epic.title}
                   </span>
                   <span className="epic-id">{epic.id}</span>
                 </div>
@@ -311,8 +335,10 @@ export default function Home() {
 
               {epic.tickets && epic.tickets.length > 0 && (
                 <div className="tickets">
-                  <strong>Tickets ({epic.tickets.length}):</strong>
-                  {epic.tickets.map((ticket, ticketIndex) => (
+                  <strong>Tickets ({epic.tickets.filter(t => !hideDone || t.status !== "done").length}):</strong>
+                  {epic.tickets
+                    .filter(ticket => !hideDone || ticket.status !== "done")
+                    .map((ticket, ticketIndex) => (
                     <div key={ticket.id} className="ticket">
                       <div className="ticket-header">
                         <div>
@@ -397,7 +423,11 @@ export default function Home() {
           ))}
 
           <div className="summary">
-            ✓ Total: {backlog.epics.length} epics, {totalTickets} tickets
+            ✓ Total: {backlog.epics.filter(e => !hideCompleted || (e.status !== "completed" && e.status !== "archived")).length} epics, {backlog.epics.reduce((sum, epic) => {
+              const tickets = epic.tickets || [];
+              const filtered = tickets.filter(t => !hideDone || t.status !== "done");
+              return sum + filtered.length;
+            }, 0)} tickets
           </div>
         </>
       )}
@@ -421,7 +451,7 @@ export default function Home() {
                 <div
                   key={epic.id}
                   className="epic"
-                  style={{ borderLeft: "4px solid #ff9800" }}
+                  style={{ border: "2px solid #bbbb1b", borderLeft: "4px solid #757500" }}
                 >
                   <div className="epic-header">
                     <div>
@@ -519,7 +549,7 @@ export default function Home() {
                   key={ticket.id}
                   className="ticket"
                   style={{
-                    borderLeft: "4px solid #ff9800",
+                    borderLeft: "4px solid #757500",
                     marginBottom: "1rem",
                   }}
                 >
