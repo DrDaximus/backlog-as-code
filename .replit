@@ -27,3 +27,12 @@ args = "npx ts-node src/index.ts list"
 
 [workflows.workflow.metadata]
 outputType = "console"
+
+[[workflows.workflow]]
+name = "Next.js Dev Server"
+author = 46272402
+mode = "sequential"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "npm run dev"
