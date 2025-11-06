@@ -78,6 +78,61 @@ program
   });
 
 program
+  .command('ai-execute')
+  .description('Execute tickets assigned to AI')
+  .option('-f, --file <path>', 'Path to backlog YAML file', 'backlog.yaml')
+  .option('-d, --dry-run', 'Show what would be executed without making changes')
+  .action(async (options) => {
+    try {
+      const backlog = await BacklogParser.loadBacklog(options.file);
+      
+      const aiTickets: Array<{ epic: Epic; ticket: Ticket }> = [];
+      
+      // Find all tickets assigned to 'ai' with status 'todo'
+      backlog.epics.forEach((epic: Epic) => {
+        epic.tickets?.forEach((ticket: Ticket) => {
+          if (ticket.assignee === 'ai' && ticket.status === 'todo') {
+            aiTickets.push({ epic, ticket });
+          }
+        });
+      });
+      
+      if (aiTickets.length === 0) {
+        console.log(chalk.yellow('\n📋 No AI tickets found with status "todo"\n'));
+        return;
+      }
+      
+      console.log(chalk.bold.cyan(`\n🤖 Found ${aiTickets.length} AI ticket(s) to execute:\n`));
+      
+      aiTickets.forEach(({ epic, ticket }, index) => {
+        console.log(`${index + 1}. ${chalk.bold(ticket.title)}`);
+        console.log(`   ID: ${chalk.cyan(ticket.id)}`);
+        console.log(`   Epic: ${epic.title}`);
+        console.log(`   Priority: ${chalk.yellow(ticket.priority || 'none')}`);
+        if (ticket.description) {
+          console.log(`   Description: ${chalk.gray(ticket.description)}`);
+        }
+        console.log('');
+      });
+      
+      if (options.dryRun) {
+        console.log(chalk.yellow('🔍 Dry run mode - no changes will be made\n'));
+        return;
+      }
+      
+      console.log(chalk.bold.green('💡 Next steps:'));
+      console.log('1. Review the ticket descriptions above');
+      console.log('2. Implement the required changes');
+      console.log('3. Use `npx bac update <TICKET-ID> done` to mark tickets complete\n');
+      
+    } catch (error) {
+      console.error(chalk.bold.red('\n✗ Error executing AI tickets:'));
+      console.error(chalk.red(error instanceof Error ? error.message : 'Unknown error'));
+      process.exit(1);
+    }
+  });
+
+program
   .command('update')
   .description('Update a ticket or epic status')
   .argument('<id>', 'Ticket or Epic ID to update')
