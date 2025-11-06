@@ -348,6 +348,16 @@ export default function Home() {
 
               <div className="epic-description">{epic.description}</div>
               <div className="epic-owner">Owner: {epic.owner}</div>
+              {epic.createdAt && (
+                <div style={{ fontSize: "0.85rem", color: "#666", marginTop: "0.25rem" }}>
+                  Created: {new Date(epic.createdAt).toLocaleString()}
+                </div>
+              )}
+              {epic.approvedAt && (
+                <div style={{ fontSize: "0.85rem", color: "#666", marginTop: "0.25rem" }}>
+                  Approved: {new Date(epic.approvedAt).toLocaleString()}
+                </div>
+              )}
 
               {epic.tickets && epic.tickets.length > 0 && (
                 <div className="tickets">
@@ -441,6 +451,16 @@ export default function Home() {
                               {expandedTickets.has(ticket.id) ? '▲ Show less' : '▼ Show more'}
                             </button>
                           )}
+                        </div>
+                      )}
+                      {ticket.createdAt && (
+                        <div style={{ fontSize: "0.85rem", color: "#666", marginTop: "0.25rem" }}>
+                          Created: {new Date(ticket.createdAt).toLocaleString()}
+                        </div>
+                      )}
+                      {ticket.approvedAt && (
+                        <div style={{ fontSize: "0.85rem", color: "#666", marginTop: "0.25rem" }}>
+                          Approved: {new Date(ticket.approvedAt).toLocaleString()}
                         </div>
                       )}
                     </div>

@@ -28,8 +28,10 @@ export async function POST(request: Request) {
       );
     }
     
-    // Remove provenance metadata for backlog
+    // Remove provenance metadata for backlog, but preserve createdAt and add approvedAt
     const { provenance, ...epicData } = proposedEpic;
+    epicData.createdAt = provenance.createdAt;
+    epicData.approvedAt = new Date().toISOString();
     backlog.epics.push(epicData);
     
     // Remove from proposals

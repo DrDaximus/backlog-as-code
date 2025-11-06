@@ -11,6 +11,8 @@ export const TicketSchema = z.object({
   assignee: z.string().optional(),
   priority: z.enum(['low', 'medium', 'high', 'critical']).optional(),
   points: z.number().optional(),
+  createdAt: z.string().optional(), // ISO 8601 timestamp
+  approvedAt: z.string().optional(), // ISO 8601 timestamp
 });
 
 export const EpicSchema = z.object({
@@ -20,6 +22,8 @@ export const EpicSchema = z.object({
   description: z.string().optional(),
   owner: z.string().optional(),
   tickets: z.array(TicketSchema).default([]),
+  createdAt: z.string().optional(), // ISO 8601 timestamp
+  approvedAt: z.string().optional(), // ISO 8601 timestamp
 });
 
 export const BacklogSchema = z.object({
