@@ -218,24 +218,22 @@ export default function Home() {
             Last synced: {lastSync.toLocaleTimeString()}
           </span>
         </div>
-        <div style={{ display: "flex", gap: "1rem", marginTop: "1rem" }}>
-          <label style={{ display: "flex", alignItems: "center", gap: "0.5rem", cursor: "pointer" }}>
+        <div className="filter-controls">
+          <label className="filter-toggle">
             <input
               type="checkbox"
               checked={hideCompleted}
               onChange={(e) => setHideCompleted(e.target.checked)}
-              style={{ cursor: "pointer" }}
             />
-            <span style={{ fontSize: "0.9rem", color: "#555" }}>Hide completed epics</span>
+            <span>Hide completed epics</span>
           </label>
-          <label style={{ display: "flex", alignItems: "center", gap: "0.5rem", cursor: "pointer" }}>
+          <label className="filter-toggle">
             <input
               type="checkbox"
               checked={hideDone}
               onChange={(e) => setHideDone(e.target.checked)}
-              style={{ cursor: "pointer" }}
             />
-            <span style={{ fontSize: "0.9rem", color: "#555" }}>Hide done tickets</span>
+            <span>Hide done tickets</span>
           </label>
         </div>
       </div>
