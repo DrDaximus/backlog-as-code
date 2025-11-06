@@ -82,7 +82,7 @@ epics:
         priority: high
       - id: TICKET-007
         title: Implement AI proposal generation
-        status: todo
+        status: done
         description: >
           Allow AI to read chat context or commit diffs and draft new tickets
           using the proposal schema. Ensure all output passes Zod validation
