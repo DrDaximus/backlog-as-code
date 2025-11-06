@@ -12,7 +12,7 @@ epics:
     tickets:
       - id: "TICKET-001"
         title: "Create YAML-based DSL schema"
-        status: "todo"
+        status: "done"
         assignee: "ai"
         priority: "high"
         points: 3
@@ -21,7 +21,7 @@ epics:
           id, title, status, description, and nested tickets.
       - id: "TICKET-002"
         title: "Build parser and CLI to read and validate backlog files"
-        status: "todo"
+        status: "done"
         assignee: "ai"
         priority: "high"
         points: 5

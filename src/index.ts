@@ -79,6 +79,56 @@ program
 
 function getStatusColor(status: string): 'yellow' | 'green' | 'blue' | 'gray' {
   switch (status) {
+
+
+program
+  .command('update')
+  .description('Update a ticket or epic status')
+  .argument('<id>', 'Ticket or Epic ID to update')
+  .argument('<status>', 'New status')
+  .option('-f, --file <path>', 'Path to backlog YAML file', 'backlog.yaml')
+  .action(async (id: string, status: string, options) => {
+    try {
+      const backlog = await BacklogParser.loadBacklog(options.file);
+      
+      let found = false;
+      
+      // Update epic status
+      backlog.epics.forEach((epic: Epic) => {
+        if (epic.id === id) {
+          epic.status = status as any;
+          found = true;
+          console.log(chalk.green(`✓ Updated ${id} status to ${status}`));
+        }
+        
+        // Update ticket status
+        epic.tickets?.forEach((ticket: Ticket) => {
+          if (ticket.id === id) {
+            ticket.status = status as any;
+            found = true;
+            console.log(chalk.green(`✓ Updated ${id} status to ${status}`));
+          }
+        });
+      });
+      
+      if (!found) {
+        console.error(chalk.red(`✗ ID not found: ${id}`));
+        process.exit(1);
+      }
+      
+      // Write back to file
+      const fs = require('fs');
+      const YAML = require('yaml');
+      const updatedYaml = YAML.stringify(backlog);
+      fs.writeFileSync(options.file, updatedYaml, 'utf-8');
+      
+    } catch (error) {
+      console.error(chalk.bold.red('\n✗ Error updating backlog:'));
+      console.error(chalk.red(error instanceof Error ? error.message : 'Unknown error'));
+      process.exit(1);
+    }
+  });
+
     case 'planned': return 'yellow';
     case 'active': return 'blue';
     case 'completed': return 'green';
