@@ -207,36 +207,40 @@ export default function Home() {
         </div>
       </div>
 
-      <div style={{ marginBottom: '2rem', display: 'flex', gap: '1rem', borderBottom: '2px solid #e0e0e0' }}>
+      <div style={{ marginBottom: '2rem', display: 'flex', gap: '1rem', background: 'white', padding: '0.5rem', borderRadius: '12px', boxShadow: '0 2px 8px rgba(0,0,0,0.1)' }}>
         <button
           onClick={() => setActiveTab('backlog')}
           style={{
             padding: '0.75rem 1.5rem',
-            background: 'none',
+            background: activeTab === 'backlog' ? 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)' : 'transparent',
             border: 'none',
-            borderBottom: activeTab === 'backlog' ? '3px solid #1976d2' : '3px solid transparent',
-            color: activeTab === 'backlog' ? '#1976d2' : '#666',
-            fontWeight: activeTab === 'backlog' ? 'bold' : 'normal',
+            borderRadius: '8px',
+            color: activeTab === 'backlog' ? 'white' : '#2d3748',
+            fontWeight: activeTab === 'backlog' ? '700' : '600',
             cursor: 'pointer',
             fontSize: '1rem',
+            transition: 'all 0.2s',
+            boxShadow: activeTab === 'backlog' ? '0 2px 8px rgba(102, 126, 234, 0.4)' : 'none',
           }}
         >
-          Backlog ({backlog.epics.length} epics)
+          📋 Backlog ({backlog.epics.length} epics)
         </button>
         <button
           onClick={() => setActiveTab('proposals')}
           style={{
             padding: '0.75rem 1.5rem',
-            background: 'none',
+            background: activeTab === 'proposals' ? 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)' : 'transparent',
             border: 'none',
-            borderBottom: activeTab === 'proposals' ? '3px solid #1976d2' : '3px solid transparent',
-            color: activeTab === 'proposals' ? '#1976d2' : '#666',
-            fontWeight: activeTab === 'proposals' ? 'bold' : 'normal',
+            borderRadius: '8px',
+            color: activeTab === 'proposals' ? 'white' : '#2d3748',
+            fontWeight: activeTab === 'proposals' ? '700' : '600',
             cursor: 'pointer',
             fontSize: '1rem',
+            transition: 'all 0.2s',
+            boxShadow: activeTab === 'proposals' ? '0 2px 8px rgba(102, 126, 234, 0.4)' : 'none',
           }}
         >
-          Proposals ({proposalCount})
+          💡 Proposals ({proposalCount})
         </button>
       </div>
 
