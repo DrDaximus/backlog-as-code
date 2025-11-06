@@ -1,79 +1,85 @@
 
 version: "0.1"
-lastUpdated: "2025-01-15T00:00:00Z"
-
-proposedEpics:
-  - id: EPIC-005
-    title: Public Release Readiness
-    description: Prepare the Backlog as Code CLI tool for public release to npm, including packaging, documentation, repository setup, and landing page. This epic focuses on making the CLI accessible to developers as a free, locally-run tool to validate the product-market fit before building premium web features.
-    owner: human
-    provenance:
-      createdBy: human
-      createdAt: '2025-01-06T12:00:00Z'
-      source: CLI proposal
-      validationStatus: valid
-      validationErrors: []
-  - id: EPIC-006
-    title: Premium Web Features & Monetization
-    description: Build premium web application layer on top of the free CLI tool. Add authentication via Repl Auth, team collaboration features, AI-powered proposal generation, analytics dashboard, and third-party integrations. Implement tiered pricing model with CLI remaining free forever.
-    owner: human
-    provenance:
-      createdBy: human
-      createdAt: '2025-01-06T12:05:00Z'
-      source: CLI proposal
-      validationStatus: valid
-      validationErrors: []
-
+lastUpdated: 2025-11-06T16:40:49.222Z
+proposedEpics: []
 proposedTickets:
   - id: TICKET-013
     title: Package CLI for npm publication
-    description: Add npm package metadata, configure bin entry point, test local installation flow, and prepare for publishing to npm registry. This includes updating package.json with proper fields (repository, bugs, homepage), adding .npmignore, and testing with 'npm pack'.
-    targetEpicId: EPIC-005
+    status: todo
+    description: >
+      Prepare the CLI tool for publication to npm registry. This includes:
+      - Adding proper bin configuration in package.json for global installation
+      - Creating a comprehensive README with installation and usage instructions
+      - Setting up proper version management and changelog
+      - Testing the package installation locally using npm link
+      - Ensuring all dependencies are correctly specified
+      - Adding keywords and metadata for npm discoverability
+      - Configuring .npmignore to exclude unnecessary files from the package
     assignee: human
     priority: high
     points: 5
     provenance:
       createdBy: human
-      createdAt: '2025-01-06T12:00:00Z'
-      source: CLI proposal
+      createdAt: 2025-11-06T16:02:36.473Z
       validationStatus: valid
-      validationErrors: []
   - id: TICKET-014
     title: Write comprehensive documentation
-    description: Create getting started guide, CLI command reference, YAML format documentation, and contribution guidelines. Update README.md for npm package page with installation instructions, basic usage examples, and feature highlights.
-    targetEpicId: EPIC-005
+    status: todo
+    description: >
+      Create complete user-facing and developer documentation for the backlog-as-code tool. This includes:
+      - User guide explaining the YAML schema and all available fields
+      - Tutorial for getting started with the CLI commands
+      - Examples of common workflows (creating epics, proposing tickets, approval process)
+      - API documentation for the web interface endpoints
+      - Architecture overview explaining the proposal buffer system
+      - Best practices for human-AI collaboration using this tool
+      - Troubleshooting guide for common issues
+      - Contributing guidelines for future developers
     assignee: human
     priority: high
     points: 3
     provenance:
       createdBy: human
-      createdAt: '2025-01-06T12:01:00Z'
-      source: CLI proposal
+      createdAt: 2025-11-06T16:02:44.007Z
       validationStatus: valid
-      validationErrors: []
   - id: TICKET-015
     title: Create GitHub repository
-    description: Initialize GitHub repo, add license (MIT), configure GitHub Actions for CI/CD, add issue templates, and set up branch protection. Optional - add contributing.md and code of conduct.
-    targetEpicId: EPIC-005
+    status: todo
+    description: >
+      Set up a public GitHub repository for the backlog-as-code project. This includes:
+      - Initializing the repository with proper .gitignore and LICENSE files
+      - Writing a compelling README with project overview, features, and quick start
+      - Setting up GitHub Actions for automated testing and linting
+      - Configuring issue templates for bug reports and feature requests
+      - Adding a pull request template for contributions
+      - Creating release tags and GitHub Releases for version management
+      - Setting up branch protection rules for the main branch
+      - Adding repository topics and description for discoverability
     assignee: human
     priority: medium
     points: 2
     provenance:
       createdBy: human
-      createdAt: '2025-01-06T12:02:00Z'
-      source: CLI proposal
+      createdAt: 2025-11-06T16:02:52.742Z
       validationStatus: valid
-      validationErrors: []
   - id: TICKET-016
-    title: Build static landing page
-    description: Create a simple static landing page explaining BAC, its benefits, and how to get started. Deploy on Replit Static Deployments. Include examples, use cases, and link to documentation and GitHub repo.
-    targetEpicId: EPIC-005
+    title: Package CLI for npm publication
+    status: todo
+    description: >
+      Duplicate of TICKET-013. Prepare the CLI tool for publication to npm registry. This includes:
+      - Adding proper bin configuration in package.json for global installation
+      - Creating a comprehensive README with installation and usage instructions
+      - Setting up proper version management and changelog
+      - Testing the package installation locally using npm link
+      - Ensuring all dependencies are correctly specified
+      - Adding keywords and metadata for npm discoverability
+      - Configuring .npmignore to exclude unnecessary files from the package
+      
+      NOTE: This appears to be a duplicate ticket and should likely be rejected or merged with TICKET-013.
     assignee: human
-    priority: low
-    points: 3
+    priority: high
+    points: 5
     provenance:
       createdBy: human
-      createdAt: '2025-01-06T12:03:00Z'
-      source: CLI proposal
+      createdAt: 2025-11-06T16:03:34.780Z
       validationStatus: valid
-      validationErrors: []
