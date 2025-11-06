@@ -9,6 +9,7 @@ export default function Home() {
   const [backlog, setBacklog] = useState<Backlog | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [lastSync, setLastSync] = useState<Date>(new Date());
 
   const loadBacklog = async () => {
     try {
@@ -16,6 +17,7 @@ export default function Home() {
       const data = await BacklogParser.loadBacklog('backlog.yaml');
       setBacklog(data);
       setError(null);
+      setLastSync(new Date());
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unknown error occurred');
     } finally {
@@ -25,10 +27,37 @@ export default function Home() {
 
   useEffect(() => {
     loadBacklog();
+    
+    // Poll for changes every 2 seconds to sync with CLI updates
+    const interval = setInterval(() => {
+      loadBacklog();
+    }, 2000);
+    
+    return () => clearInterval(interval);
   }, []);
 
   const updateStatus = async (id: string, status: string) => {
+    // Store previous state for rollback
+    const previousBacklog = backlog;
+    
     try {
+      // Optimistic update - update UI immediately
+      if (backlog) {
+        const updatedBacklog = { ...backlog };
+        updatedBacklog.epics = updatedBacklog.epics.map((epic) => {
+          if (epic.id === id) {
+            return { ...epic, status };
+          }
+          return {
+            ...epic,
+            tickets: epic.tickets?.map((ticket) => 
+              ticket.id === id ? { ...ticket, status } : ticket
+            ),
+          };
+        });
+        setBacklog(updatedBacklog);
+      }
+
       const response = await fetch('/api/update', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -40,9 +69,11 @@ export default function Home() {
         throw new Error(errorData.error || 'Failed to update status');
       }
 
-      // Reload backlog after successful update
+      // Reload to ensure sync with file system
       await loadBacklog();
     } catch (err) {
+      // Rollback on error
+      setBacklog(previousBacklog);
       alert(err instanceof Error ? err.message : 'Failed to update status');
     }
   };
@@ -78,7 +109,12 @@ export default function Home() {
     <div className="container">
       <div className="header">
         <h1>📋 {backlog.name}</h1>
-        <div className="version">Version: {backlog.version}</div>
+        <div className="version">
+          Version: {backlog.version}
+          <span style={{ marginLeft: '1rem', fontSize: '0.85rem', color: '#666' }}>
+            🔄 Last synced: {lastSync.toLocaleTimeString()}
+          </span>
+        </div>
       </div>
 
       {backlog.epics.map((epic, epicIndex) => (

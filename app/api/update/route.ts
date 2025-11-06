@@ -40,11 +40,16 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Write back to file
+    // Write back to file with sync metadata
     const updatedYaml = YAML.stringify(backlog);
     fs.writeFileSync('backlog.yaml', updatedYaml, 'utf-8');
 
-    return NextResponse.json({ success: true, id, status });
+    return NextResponse.json({ 
+      success: true, 
+      id, 
+      status,
+      timestamp: new Date().toISOString()
+    });
   } catch (error) {
     return NextResponse.json(
       { error: error instanceof Error ? error.message : 'Unknown error' },
