@@ -3,12 +3,15 @@
 
 import { useState, useEffect, useRef } from 'react';
 import type { Backlog, EpicStatus, TicketStatus } from '../src/schema';
+import type { Proposals } from '../src/proposal-schema';
 
 export default function Home() {
   const [backlog, setBacklog] = useState<Backlog | null>(null);
+  const [proposals, setProposals] = useState<Proposals | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [lastSync, setLastSync] = useState<Date>(new Date());
+  const [activeTab, setActiveTab] = useState<'backlog' | 'proposals'>('backlog');
   const isInitialLoad = useRef(true);
 
   const loadBacklog = async () => {
@@ -37,23 +40,39 @@ export default function Home() {
     }
   };
 
+  const loadProposals = async () => {
+    try {
+      const response = await fetch('/api/proposals');
+      
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to load proposals');
+      }
+      
+      const data = await response.json();
+      setProposals(data);
+    } catch (err) {
+      console.error('Error loading proposals:', err);
+    }
+  };
+
   useEffect(() => {
     loadBacklog();
+    loadProposals();
     
-    // Poll for changes every 2 seconds to sync with CLI updates
+    // Poll for changes every 2 seconds
     const interval = setInterval(() => {
       loadBacklog();
+      loadProposals();
     }, 2000);
     
     return () => clearInterval(interval);
   }, []);
 
   const updateStatus = async (id: string, status: EpicStatus | TicketStatus) => {
-    // Store previous state for rollback
     const previousBacklog = backlog;
     
     try {
-      // Optimistic update - update UI immediately
       if (backlog) {
         const updatedBacklog = { ...backlog };
         updatedBacklog.epics = updatedBacklog.epics.map((epic) => {
@@ -81,12 +100,69 @@ export default function Home() {
         throw new Error(errorData.error || 'Failed to update status');
       }
 
-      // Reload to ensure sync with file system
       await loadBacklog();
     } catch (err) {
-      // Rollback on error
       setBacklog(previousBacklog);
       alert(err instanceof Error ? err.message : 'Failed to update status');
+    }
+  };
+
+  const approveEpic = async (id: string) => {
+    try {
+      const response = await fetch('/api/approve-epic', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id }),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to approve epic');
+      }
+
+      await loadBacklog();
+      await loadProposals();
+    } catch (err) {
+      alert(err instanceof Error ? err.message : 'Failed to approve epic');
+    }
+  };
+
+  const approveTicket = async (id: string) => {
+    try {
+      const response = await fetch('/api/approve-ticket', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id }),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to approve ticket');
+      }
+
+      await loadBacklog();
+      await loadProposals();
+    } catch (err) {
+      alert(err instanceof Error ? err.message : 'Failed to approve ticket');
+    }
+  };
+
+  const rejectProposal = async (id: string) => {
+    try {
+      const response = await fetch('/api/reject', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id }),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to reject proposal');
+      }
+
+      await loadProposals();
+    } catch (err) {
+      alert(err instanceof Error ? err.message : 'Failed to reject proposal');
     }
   };
 
@@ -117,6 +193,8 @@ export default function Home() {
     sum + (epic.tickets?.length || 0), 0
   );
 
+  const proposalCount = (proposals?.proposedEpics.length || 0) + (proposals?.proposedTickets.length || 0);
+
   return (
     <div className="container">
       <div className="header">
@@ -129,86 +207,247 @@ export default function Home() {
         </div>
       </div>
 
-      {backlog.epics.map((epic, epicIndex) => (
-        <div key={epic.id} className="epic">
-          <div className="epic-header">
-            <div>
-              <span className="epic-title">
-                {epicIndex + 1}. {epic.title}
-              </span>
-              <span className="epic-id">{epic.id}</span>
-            </div>
-            <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
-              <span className={`status-badge status-${epic.status}`}>
-                {epic.status}
-              </span>
-              {epic.status !== 'completed' && (
-                <button
-                  className="action-btn approve-btn"
-                  onClick={() => updateStatus(epic.id, 'completed')}
-                  title="Mark as completed"
-                >
-                  ✓ Complete
-                </button>
-              )}
-              {epic.status !== 'archived' && (
-                <button
-                  className="action-btn archive-btn"
-                  onClick={() => updateStatus(epic.id, 'archived')}
-                  title="Archive epic"
-                >
-                  📦 Archive
-                </button>
-              )}
-            </div>
-          </div>
-          
-          <div className="epic-description">{epic.description}</div>
-          <div className="epic-owner">Owner: {epic.owner}</div>
+      <div style={{ marginBottom: '2rem', display: 'flex', gap: '1rem', borderBottom: '2px solid #e0e0e0' }}>
+        <button
+          onClick={() => setActiveTab('backlog')}
+          style={{
+            padding: '0.75rem 1.5rem',
+            background: 'none',
+            border: 'none',
+            borderBottom: activeTab === 'backlog' ? '3px solid #1976d2' : '3px solid transparent',
+            color: activeTab === 'backlog' ? '#1976d2' : '#666',
+            fontWeight: activeTab === 'backlog' ? 'bold' : 'normal',
+            cursor: 'pointer',
+            fontSize: '1rem',
+          }}
+        >
+          Backlog ({backlog.epics.length} epics)
+        </button>
+        <button
+          onClick={() => setActiveTab('proposals')}
+          style={{
+            padding: '0.75rem 1.5rem',
+            background: 'none',
+            border: 'none',
+            borderBottom: activeTab === 'proposals' ? '3px solid #1976d2' : '3px solid transparent',
+            color: activeTab === 'proposals' ? '#1976d2' : '#666',
+            fontWeight: activeTab === 'proposals' ? 'bold' : 'normal',
+            cursor: 'pointer',
+            fontSize: '1rem',
+          }}
+        >
+          Proposals ({proposalCount})
+        </button>
+      </div>
 
-          {epic.tickets && epic.tickets.length > 0 && (
-            <div className="tickets">
-              <strong>Tickets ({epic.tickets.length}):</strong>
-              {epic.tickets.map((ticket, ticketIndex) => (
-                <div key={ticket.id} className="ticket">
+      {activeTab === 'backlog' && (
+        <>
+          {backlog.epics.map((epic, epicIndex) => (
+            <div key={epic.id} className="epic">
+              <div className="epic-header">
+                <div>
+                  <span className="epic-title">
+                    {epicIndex + 1}. {epic.title}
+                  </span>
+                  <span className="epic-id">{epic.id}</span>
+                </div>
+                <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+                  <span className={`status-badge status-${epic.status}`}>
+                    {epic.status}
+                  </span>
+                  {epic.status !== 'completed' && (
+                    <button
+                      className="action-btn approve-btn"
+                      onClick={() => updateStatus(epic.id, 'completed')}
+                      title="Mark as completed"
+                    >
+                      ✓ Complete
+                    </button>
+                  )}
+                  {epic.status !== 'archived' && (
+                    <button
+                      className="action-btn archive-btn"
+                      onClick={() => updateStatus(epic.id, 'archived')}
+                      title="Archive epic"
+                    >
+                      📦 Archive
+                    </button>
+                  )}
+                </div>
+              </div>
+              
+              <div className="epic-description">{epic.description}</div>
+              <div className="epic-owner">Owner: {epic.owner}</div>
+
+              {epic.tickets && epic.tickets.length > 0 && (
+                <div className="tickets">
+                  <strong>Tickets ({epic.tickets.length}):</strong>
+                  {epic.tickets.map((ticket, ticketIndex) => (
+                    <div key={ticket.id} className="ticket">
+                      <div className="ticket-header">
+                        <div>
+                          <span className="ticket-title">
+                            {ticketIndex + 1}. {ticket.title}
+                          </span>
+                          <span className="ticket-id">{ticket.id}</span>
+                        </div>
+                        <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+                          <span className={`status-badge status-${ticket.status}`}>
+                            {ticket.status}
+                          </span>
+                          {ticket.status === 'todo' && (
+                            <button
+                              className="action-btn start-btn"
+                              onClick={() => updateStatus(ticket.id, 'in-progress')}
+                              title="Start working"
+                            >
+                              ▶ Start
+                            </button>
+                          )}
+                          {ticket.status === 'in-progress' && (
+                            <button
+                              className="action-btn approve-btn"
+                              onClick={() => updateStatus(ticket.id, 'done')}
+                              title="Mark as done"
+                            >
+                              ✓ Done
+                            </button>
+                          )}
+                          {ticket.status !== 'blocked' && ticket.status !== 'done' && (
+                            <button
+                              className="action-btn reject-btn"
+                              onClick={() => updateStatus(ticket.id, 'blocked')}
+                              title="Block ticket"
+                            >
+                              ✕ Block
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                      
+                      <div className="ticket-meta">
+                        {ticket.assignee && <span>👤 {ticket.assignee}</span>}
+                        {ticket.priority && (
+                          <span className={`priority-badge priority-${ticket.priority}`}>
+                            {ticket.priority}
+                          </span>
+                        )}
+                        {ticket.points && <span>📊 {ticket.points} pts</span>}
+                      </div>
+
+                      {ticket.description && (
+                        <div className="ticket-description">
+                          {ticket.description}
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          ))}
+
+          <div className="summary">
+            ✓ Total: {backlog.epics.length} epics, {totalTickets} tickets
+          </div>
+        </>
+      )}
+
+      {activeTab === 'proposals' && proposals && (
+        <div>
+          {proposalCount === 0 && (
+            <div style={{ padding: '2rem', textAlign: 'center', color: '#666' }}>
+              No proposals pending review
+            </div>
+          )}
+
+          {proposals.proposedEpics.length > 0 && (
+            <div>
+              <h2 style={{ marginBottom: '1rem', color: '#333' }}>Proposed Epics</h2>
+              {proposals.proposedEpics.map((epic) => (
+                <div key={epic.id} className="epic" style={{ borderLeft: '4px solid #ff9800' }}>
+                  <div className="epic-header">
+                    <div>
+                      <span className="epic-title">{epic.title}</span>
+                      <span className="epic-id">{epic.id}</span>
+                    </div>
+                    <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+                      <span className={`status-badge status-${epic.provenance.validationStatus === 'valid' ? 'planned' : 'blocked'}`}>
+                        {epic.provenance.validationStatus}
+                      </span>
+                      {epic.provenance.validationStatus === 'valid' && (
+                        <button
+                          className="action-btn approve-btn"
+                          onClick={() => approveEpic(epic.id)}
+                          title="Approve and merge into backlog"
+                        >
+                          ✓ Approve
+                        </button>
+                      )}
+                      <button
+                        className="action-btn reject-btn"
+                        onClick={() => rejectProposal(epic.id)}
+                        title="Reject proposal"
+                      >
+                        ✕ Reject
+                      </button>
+                    </div>
+                  </div>
+                  
+                  <div className="epic-description">{epic.description}</div>
+                  <div className="epic-owner">
+                    Created by: {epic.provenance.createdBy} at {new Date(epic.provenance.createdAt).toLocaleString()}
+                  </div>
+                  {epic.provenance.source && (
+                    <div style={{ fontSize: '0.85rem', color: '#666', marginTop: '0.5rem' }}>
+                      Source: {epic.provenance.source}
+                    </div>
+                  )}
+                  {epic.provenance.validationErrors && epic.provenance.validationErrors.length > 0 && (
+                    <div style={{ marginTop: '0.5rem', padding: '0.5rem', background: '#ffebee', borderRadius: '4px' }}>
+                      <strong style={{ color: '#d32f2f' }}>Validation Errors:</strong>
+                      <ul style={{ margin: '0.5rem 0 0 1.5rem', color: '#d32f2f' }}>
+                        {epic.provenance.validationErrors.map((err, i) => (
+                          <li key={i}>{err}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+
+          {proposals.proposedTickets.length > 0 && (
+            <div style={{ marginTop: proposals.proposedEpics.length > 0 ? '2rem' : '0' }}>
+              <h2 style={{ marginBottom: '1rem', color: '#333' }}>Proposed Tickets</h2>
+              {proposals.proposedTickets.map((ticket) => (
+                <div key={ticket.id} className="ticket" style={{ borderLeft: '4px solid #ff9800', marginBottom: '1rem' }}>
                   <div className="ticket-header">
                     <div>
-                      <span className="ticket-title">
-                        {ticketIndex + 1}. {ticket.title}
-                      </span>
+                      <span className="ticket-title">{ticket.title}</span>
                       <span className="ticket-id">{ticket.id}</span>
                     </div>
                     <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
-                      <span className={`status-badge status-${ticket.status}`}>
-                        {ticket.status}
+                      <span className={`status-badge status-${ticket.provenance.validationStatus === 'valid' ? 'todo' : 'blocked'}`}>
+                        {ticket.provenance.validationStatus}
                       </span>
-                      {ticket.status === 'todo' && (
-                        <button
-                          className="action-btn start-btn"
-                          onClick={() => updateStatus(ticket.id, 'in-progress')}
-                          title="Start working"
-                        >
-                          ▶ Start
-                        </button>
-                      )}
-                      {ticket.status === 'in-progress' && (
+                      {ticket.provenance.validationStatus === 'valid' && (
                         <button
                           className="action-btn approve-btn"
-                          onClick={() => updateStatus(ticket.id, 'done')}
-                          title="Mark as done"
+                          onClick={() => approveTicket(ticket.id)}
+                          title="Approve and merge into backlog"
                         >
-                          ✓ Done
+                          ✓ Approve
                         </button>
                       )}
-                      {ticket.status !== 'blocked' && ticket.status !== 'done' && (
-                        <button
-                          className="action-btn reject-btn"
-                          onClick={() => updateStatus(ticket.id, 'blocked')}
-                          title="Block ticket"
-                        >
-                          ✕ Block
-                        </button>
-                      )}
+                      <button
+                        className="action-btn reject-btn"
+                        onClick={() => rejectProposal(ticket.id)}
+                        title="Reject proposal"
+                      >
+                        ✕ Reject
+                      </button>
                     </div>
                   </div>
                   
@@ -220,6 +459,7 @@ export default function Home() {
                       </span>
                     )}
                     {ticket.points && <span>📊 {ticket.points} pts</span>}
+                    {ticket.targetEpicId && <span>🎯 Target: {ticket.targetEpicId}</span>}
                   </div>
 
                   {ticket.description && (
@@ -227,16 +467,31 @@ export default function Home() {
                       {ticket.description}
                     </div>
                   )}
+
+                  <div style={{ fontSize: '0.85rem', color: '#666', marginTop: '0.5rem' }}>
+                    Created by: {ticket.provenance.createdBy} at {new Date(ticket.provenance.createdAt).toLocaleString()}
+                  </div>
+                  {ticket.provenance.source && (
+                    <div style={{ fontSize: '0.85rem', color: '#666', marginTop: '0.25rem' }}>
+                      Source: {ticket.provenance.source}
+                    </div>
+                  )}
+                  {ticket.provenance.validationErrors && ticket.provenance.validationErrors.length > 0 && (
+                    <div style={{ marginTop: '0.5rem', padding: '0.5rem', background: '#ffebee', borderRadius: '4px' }}>
+                      <strong style={{ color: '#d32f2f' }}>Validation Errors:</strong>
+                      <ul style={{ margin: '0.5rem 0 0 1.5rem', color: '#d32f2f' }}>
+                        {ticket.provenance.validationErrors.map((err, i) => (
+                          <li key={i}>{err}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
           )}
         </div>
-      ))}
-
-      <div className="summary">
-        ✓ Total: {backlog.epics.length} epics, {totalTickets} tickets
-      </div>
+      )}
     </div>
   );
 }

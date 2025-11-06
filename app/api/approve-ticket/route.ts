@@ -1,0 +1,69 @@
+
+import { NextResponse } from 'next/server';
+import fs from 'fs';
+import YAML from 'yaml';
+import { ProposalGenerator } from '../../../src/proposal-generator';
+import { BacklogParser } from '../../../src/parser';
+
+export const runtime = 'nodejs';
+
+export async function POST(request: Request) {
+  try {
+    const { id } = await request.json();
+    
+    const proposals = await ProposalGenerator.loadProposals('proposals.yaml');
+    const backlog = await BacklogParser.loadBacklog('backlog.yaml');
+    
+    const proposalIndex = proposals.proposedTickets.findIndex(t => t.id === id);
+    if (proposalIndex === -1) {
+      return NextResponse.json({ error: 'Proposed ticket not found' }, { status: 404 });
+    }
+    
+    const proposedTicket = proposals.proposedTickets[proposalIndex];
+    
+    if (proposedTicket.provenance.validationStatus !== 'valid') {
+      return NextResponse.json(
+        { error: 'Cannot approve invalid ticket', validationErrors: proposedTicket.provenance.validationErrors },
+        { status: 400 }
+      );
+    }
+    
+    // Remove provenance metadata for backlog
+    const { provenance, targetEpicId, ...ticketData } = proposedTicket;
+    
+    // Find target epic or add to first active epic
+    let targetEpic = backlog.epics.find(e => e.id === targetEpicId);
+    if (!targetEpic) {
+      targetEpic = backlog.epics.find(e => e.status === 'active');
+    }
+    if (!targetEpic && backlog.epics.length > 0) {
+      targetEpic = backlog.epics[0];
+    }
+    
+    if (!targetEpic) {
+      return NextResponse.json({ error: 'No epic found to add ticket to' }, { status: 400 });
+    }
+    
+    if (!targetEpic.tickets) {
+      targetEpic.tickets = [];
+    }
+    
+    targetEpic.tickets.push(ticketData);
+    
+    // Remove from proposals
+    proposals.proposedTickets.splice(proposalIndex, 1);
+    proposals.lastUpdated = new Date().toISOString();
+    
+    // Save both files
+    fs.writeFileSync('backlog.yaml', YAML.stringify(backlog), 'utf-8');
+    fs.writeFileSync('proposals.yaml', YAML.stringify(proposals), 'utf-8');
+    
+    return NextResponse.json({ success: true, id });
+  } catch (error) {
+    console.error('Error approving ticket:', error);
+    return NextResponse.json(
+      { error: error instanceof Error ? error.message : 'Failed to approve ticket' },
+      { status: 500 }
+    );
+  }
+}
