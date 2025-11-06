@@ -1,0 +1,63 @@
+name: "Product Development Backlog"
+version: "1.0"
+epics:
+  - id: "EPIC-001"
+    title: "User Authentication System"
+    status: "active"
+    description: "Implement secure user authentication and authorization"
+    owner: "Alice Smith"
+    tickets:
+      - id: "TICKET-001"
+        title: "Design login page UI"
+        status: "done"
+        assignee: "Bob Chen"
+        priority: "high"
+        points: 3
+      - id: "TICKET-002"
+        title: "Implement JWT token authentication"
+        status: "in-progress"
+        assignee: "Alice Smith"
+        priority: "critical"
+        points: 8
+      - id: "TICKET-003"
+        title: "Add password reset functionality"
+        status: "todo"
+        priority: "medium"
+        points: 5
+
+  - id: "EPIC-002"
+    title: "Dashboard Analytics"
+    status: "planned"
+    description: "Create comprehensive analytics dashboard for users"
+    owner: "Charlie Davis"
+    tickets:
+      - id: "TICKET-004"
+        title: "Design dashboard mockups"
+        status: "in-progress"
+        assignee: "Diana Lee"
+        priority: "high"
+        points: 5
+      - id: "TICKET-005"
+        title: "Implement chart components"
+        status: "todo"
+        priority: "medium"
+        points: 8
+
+  - id: "EPIC-003"
+    title: "API Integration"
+    status: "completed"
+    description: "Integrate third-party APIs for enhanced functionality"
+    owner: "Eve Wilson"
+    tickets:
+      - id: "TICKET-006"
+        title: "Connect payment gateway"
+        status: "done"
+        assignee: "Eve Wilson"
+        priority: "critical"
+        points: 13
+      - id: "TICKET-007"
+        title: "Add email notification service"
+        status: "done"
+        assignee: "Frank Miller"
+        priority: "high"
+        points: 5
