@@ -77,10 +77,6 @@ program
     }
   });
 
-function getStatusColor(status: string): 'yellow' | 'green' | 'blue' | 'gray' {
-  switch (status) {
-
-
 program
   .command('update')
   .description('Update a ticket or epic status')
@@ -129,6 +125,8 @@ program
     }
   });
 
+function getStatusColor(status: string): 'yellow' | 'green' | 'blue' | 'gray' {
+  switch (status) {
     case 'planned': return 'yellow';
     case 'active': return 'blue';
     case 'completed': return 'green';
