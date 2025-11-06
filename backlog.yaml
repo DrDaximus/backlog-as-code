@@ -129,7 +129,7 @@ epics:
         assignee: ai
       - id: TICKET-012
         title: Sync changes between CLI and UI
-        status: todo
+        status: in-progress
         description: >
           Ensure that changes made via UI reflect in the CLI immediately and
           vice versa.
