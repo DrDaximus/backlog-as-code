@@ -267,6 +267,163 @@ program
   });
 
 program
+  .command('approve-ticket')
+  .description('Approve a proposed ticket and merge it into the backlog')
+  .argument('<id>', 'Proposed ticket ID to approve')
+  .option('-p, --proposals <path>', 'Path to proposals YAML file', 'proposals.yaml')
+  .option('-b, --backlog <path>', 'Path to backlog YAML file', 'backlog.yaml')
+  .action(async (id: string, options) => {
+    try {
+      const fs = require('fs');
+      const YAML = require('yaml');
+      
+      const proposals = await ProposalGenerator.loadProposals(options.proposals);
+      const backlog = await BacklogParser.loadBacklog(options.backlog);
+      
+      const proposalIndex = proposals.proposedTickets.findIndex(t => t.id === id);
+      if (proposalIndex === -1) {
+        console.error(chalk.red(`✗ Proposed ticket not found: ${id}`));
+        process.exit(1);
+      }
+      
+      const proposedTicket = proposals.proposedTickets[proposalIndex];
+      
+      if (proposedTicket.provenance.validationStatus !== 'valid') {
+        console.error(chalk.red(`✗ Cannot approve invalid ticket: ${id}`));
+        console.error(chalk.red(`  Errors: ${proposedTicket.provenance.validationErrors?.join(', ')}`));
+        process.exit(1);
+      }
+      
+      // Remove provenance metadata for backlog
+      const { provenance, targetEpicId, ...ticketData } = proposedTicket;
+      
+      // Find target epic or add to first active epic
+      let targetEpic = backlog.epics.find(e => e.id === targetEpicId);
+      if (!targetEpic) {
+        targetEpic = backlog.epics.find(e => e.status === 'active');
+      }
+      if (!targetEpic && backlog.epics.length > 0) {
+        targetEpic = backlog.epics[0];
+      }
+      
+      if (!targetEpic) {
+        console.error(chalk.red(`✗ No epic found to add ticket to`));
+        process.exit(1);
+      }
+      
+      if (!targetEpic.tickets) {
+        targetEpic.tickets = [];
+      }
+      
+      targetEpic.tickets.push(ticketData);
+      
+      // Remove from proposals
+      proposals.proposedTickets.splice(proposalIndex, 1);
+      proposals.lastUpdated = new Date().toISOString();
+      
+      // Save both files
+      fs.writeFileSync(options.backlog, YAML.stringify(backlog), 'utf-8');
+      fs.writeFileSync(options.proposals, YAML.stringify(proposals), 'utf-8');
+      
+      console.log(chalk.green(`✓ Approved ticket ${id}`));
+      console.log(`  Added to epic: ${targetEpic.id} - ${targetEpic.title}`);
+      
+    } catch (error) {
+      console.error(chalk.bold.red('\n✗ Error approving ticket:'));
+      console.error(chalk.red(error instanceof Error ? error.message : 'Unknown error'));
+      process.exit(1);
+    }
+  });
+
+program
+  .command('approve-epic')
+  .description('Approve a proposed epic and merge it into the backlog')
+  .argument('<id>', 'Proposed epic ID to approve')
+  .option('-p, --proposals <path>', 'Path to proposals YAML file', 'proposals.yaml')
+  .option('-b, --backlog <path>', 'Path to backlog YAML file', 'backlog.yaml')
+  .action(async (id: string, options) => {
+    try {
+      const fs = require('fs');
+      const YAML = require('yaml');
+      
+      const proposals = await ProposalGenerator.loadProposals(options.proposals);
+      const backlog = await BacklogParser.loadBacklog(options.backlog);
+      
+      const proposalIndex = proposals.proposedEpics.findIndex(e => e.id === id);
+      if (proposalIndex === -1) {
+        console.error(chalk.red(`✗ Proposed epic not found: ${id}`));
+        process.exit(1);
+      }
+      
+      const proposedEpic = proposals.proposedEpics[proposalIndex];
+      
+      if (proposedEpic.provenance.validationStatus !== 'valid') {
+        console.error(chalk.red(`✗ Cannot approve invalid epic: ${id}`));
+        console.error(chalk.red(`  Errors: ${proposedEpic.provenance.validationErrors?.join(', ')}`));
+        process.exit(1);
+      }
+      
+      // Remove provenance metadata for backlog
+      const { provenance, ...epicData } = proposedEpic;
+      
+      backlog.epics.push(epicData);
+      
+      // Remove from proposals
+      proposals.proposedEpics.splice(proposalIndex, 1);
+      proposals.lastUpdated = new Date().toISOString();
+      
+      // Save both files
+      fs.writeFileSync(options.backlog, YAML.stringify(backlog), 'utf-8');
+      fs.writeFileSync(options.proposals, YAML.stringify(proposals), 'utf-8');
+      
+      console.log(chalk.green(`✓ Approved epic ${id}`));
+      console.log(`  Added to backlog`);
+      
+    } catch (error) {
+      console.error(chalk.bold.red('\n✗ Error approving epic:'));
+      console.error(chalk.red(error instanceof Error ? error.message : 'Unknown error'));
+      process.exit(1);
+    }
+  });
+
+program
+  .command('reject')
+  .description('Reject a proposed epic or ticket')
+  .argument('<id>', 'Proposed item ID to reject')
+  .option('-p, --proposals <path>', 'Path to proposals YAML file', 'proposals.yaml')
+  .action(async (id: string, options) => {
+    try {
+      const fs = require('fs');
+      const YAML = require('yaml');
+      
+      const proposals = await ProposalGenerator.loadProposals(options.proposals);
+      
+      const ticketIndex = proposals.proposedTickets.findIndex(t => t.id === id);
+      const epicIndex = proposals.proposedEpics.findIndex(e => e.id === id);
+      
+      if (ticketIndex !== -1) {
+        proposals.proposedTickets.splice(ticketIndex, 1);
+        proposals.lastUpdated = new Date().toISOString();
+        fs.writeFileSync(options.proposals, YAML.stringify(proposals), 'utf-8');
+        console.log(chalk.green(`✓ Rejected proposed ticket ${id}`));
+      } else if (epicIndex !== -1) {
+        proposals.proposedEpics.splice(epicIndex, 1);
+        proposals.lastUpdated = new Date().toISOString();
+        fs.writeFileSync(options.proposals, YAML.stringify(proposals), 'utf-8');
+        console.log(chalk.green(`✓ Rejected proposed epic ${id}`));
+      } else {
+        console.error(chalk.red(`✗ Proposed item not found: ${id}`));
+        process.exit(1);
+      }
+      
+    } catch (error) {
+      console.error(chalk.bold.red('\n✗ Error rejecting proposal:'));
+      console.error(chalk.red(error instanceof Error ? error.message : 'Unknown error'));
+      process.exit(1);
+    }
+  });
+
+program
   .command('update')
   .description('Update a ticket or epic status')
   .argument('<id>', 'Ticket or Epic ID to update')

@@ -91,11 +91,11 @@ epics:
         priority: high
       - id: TICKET-008
         title: Add human approval workflow
-        status: todo
+        status: done
         description: >
           Build CLI and/or UI interface to review AI proposals, accept or reject
           them, and merge approved items into backlog.yaml.
-        assignee: human
+        assignee: ai
         priority: medium
       - id: TICKET-009
         title: Track provenance and validation
