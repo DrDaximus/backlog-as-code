@@ -55,7 +55,7 @@ epics:
         points: 1
       - id: TICKET-005
         title: Enable AI-driven ticket completion
-        status: in-progress
+        status: done
         description: >
           Allow Replit AI to read tickets, execute relevant code tasks, and
           update backlog.yaml automatically as it completes work.
