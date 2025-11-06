@@ -1,107 +1,107 @@
-name: "Backlog as Code"
+name: Backlog as Code
 version: "0.1"
-
 epics:
-  - id: "EPIC-001"
-    title: "Define the Core Backlog System"
-    status: "active"
+  - id: EPIC-001
+    title: Define the Core Backlog System
+    status: active
     description: >
-      Create the foundational YAML-based backlog system with CLI and validation logic.
-      The goal is to enable human and AI collaboration via structured epics and tickets.
-    owner: "human"
+      Create the foundational YAML-based backlog system with CLI and validation
+      logic. The goal is to enable human and AI collaboration via structured
+      epics and tickets.
+    owner: human
     tickets:
-      - id: "TICKET-001"
-        title: "Create YAML-based DSL schema"
-        status: "done"
-        assignee: "ai"
-        priority: "high"
+      - id: TICKET-001
+        title: Create YAML-based DSL schema
+        status: done
+        description: >
+          Define a YAML schema for epics and tickets including fields: id,
+          title, status, description, and nested tickets.
+        assignee: ai
+        priority: high
         points: 3
+      - id: TICKET-002
+        title: Build parser and CLI to read and validate backlog files
+        status: done
         description: >
-          Define a YAML schema for epics and tickets including fields:
-          id, title, status, description, and nested tickets.
-      - id: "TICKET-002"
-        title: "Build parser and CLI to read and validate backlog files"
-        status: "done"
-        assignee: "ai"
-        priority: "high"
+          Implement a TypeScript CLI that reads backlog.yaml, validates it with
+          Zod, and lists epics/tickets in the console using commander.
+        assignee: ai
+        priority: high
         points: 5
-        description: >
-          Implement a TypeScript CLI that reads backlog.yaml, validates it with Zod,
-          and lists epics/tickets in the console using commander.
-      - id: "TICKET-003"
-        title: "Dogfood the tool"
-        status: "todo"
-        assignee: "human"
-        priority: "medium"
-        points: 2
-        description: >
+      - id: TICKET-003
+        title: Dogfood the tool
+        status: in-progress
+        description: |
           Use the CLI to manage its own progress and track upcoming features.
-
-  - id: "EPIC-002"
-    title: "Integrate Replit AI into Development Loop"
-    status: "planned"
+        assignee: human
+        priority: medium
+        points: 2
+  - id: EPIC-002
+    title: Integrate Replit AI into Development Loop
+    status: planned
     description: >
-      Use Replit AI to build and evolve the backlog tool itself.
-      The AI should execute tickets assigned to 'ai' and update their statuses.
-    owner: "human"
+      Use Replit AI to build and evolve the backlog tool itself. The AI should
+      execute tickets assigned to 'ai' and update their statuses.
+    owner: human
     tickets:
-      - id: "TICKET-004"
-        title: "Create Replit AI bootstrap prompt"
-        status: "done"
-        assignee: "human"
-        priority: "high"
+      - id: TICKET-004
+        title: Create Replit AI bootstrap prompt
+        status: done
+        description: >
+          Write a prompt instructing Replit AI to build the initial CLI
+          foundation.
+        assignee: human
+        priority: high
         points: 1
+      - id: TICKET-005
+        title: Enable AI-driven ticket completion
+        status: todo
         description: >
-          Write a prompt instructing Replit AI to build the initial CLI foundation.
-      - id: "TICKET-005"
-        title: "Enable AI-driven ticket completion"
-        status: "todo"
-        assignee: "ai"
-        priority: "critical"
+          Allow Replit AI to read tickets, execute relevant code tasks, and
+          update backlog.yaml automatically as it completes work.
+        assignee: ai
+        priority: critical
         points: 8
-        description: >
-          Allow Replit AI to read tickets, execute relevant code tasks,
-          and update backlog.yaml automatically as it completes work.
-
-  - id: "EPIC-003"
-    title: "Conversational Planning and Approval Loop"
-    status: "planned"
+  - id: EPIC-003
+    title: Conversational Planning and Approval Loop
+    status: planned
     description: >
-      Enable humans and AI to co-create backlog items from natural-language discussions.
-      The AI should draft, validate, and propose structured YAML updates for review.
-    owner: "human"
+      Enable humans and AI to co-create backlog items from natural-language
+      discussions. The AI should draft, validate, and propose structured YAML
+      updates for review.
+    owner: human
     tickets:
-      - id: "TICKET-006"
-        title: "Design proposal buffer format"
-        status: "todo"
-        assignee: "ai"
-        priority: "high"
+      - id: TICKET-006
+        title: Design proposal buffer format
+        status: todo
         description: >
-          Create a lightweight YAML schema (e.g. proposals.yaml)
-          that stores new epics/tickets before human approval.
-          Include metadata for validation errors and source context.
-      - id: "TICKET-007"
-        title: "Implement AI proposal generation"
-        status: "todo"
-        assignee: "ai"
-        priority: "high"
+          Create a lightweight YAML schema (e.g. proposals.yaml) that stores new
+          epics/tickets before human approval. Include metadata for validation
+          errors and source context.
+        assignee: ai
+        priority: high
+      - id: TICKET-007
+        title: Implement AI proposal generation
+        status: todo
         description: >
-          Allow AI to read chat context or commit diffs and draft
-          new tickets using the proposal schema.
-          Ensure all output passes Zod validation before merging.
-      - id: "TICKET-008"
-        title: "Add human approval workflow"
-        status: "todo"
-        assignee: "human"
-        priority: "medium"
+          Allow AI to read chat context or commit diffs and draft new tickets
+          using the proposal schema. Ensure all output passes Zod validation
+          before merging.
+        assignee: ai
+        priority: high
+      - id: TICKET-008
+        title: Add human approval workflow
+        status: todo
         description: >
-          Build CLI and/or UI interface to review AI proposals,
-          accept or reject them, and merge approved items into backlog.yaml.
-      - id: "TICKET-009"
-        title: "Track provenance and validation"
-        status: "todo"
-        assignee: "ai"
-        priority: "medium"
+          Build CLI and/or UI interface to review AI proposals, accept or reject
+          them, and merge approved items into backlog.yaml.
+        assignee: human
+        priority: medium
+      - id: TICKET-009
+        title: Track provenance and validation
+        status: todo
         description: >
           Automatically append metadata for who/what created each ticket,
           validation result, and merge timestamp for full auditability.
+        assignee: ai
+        priority: medium
