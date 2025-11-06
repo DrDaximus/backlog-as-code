@@ -3,6 +3,7 @@
 import { Command } from 'commander';
 import chalk from 'chalk';
 import { BacklogParser } from './parser';
+import { ProposalGenerator } from './proposal-generator';
 import type { Epic, Ticket } from './schema';
 
 const program = new Command();
@@ -127,6 +128,139 @@ program
       
     } catch (error) {
       console.error(chalk.bold.red('\n✗ Error executing AI tickets:'));
+      console.error(chalk.red(error instanceof Error ? error.message : 'Unknown error'));
+      process.exit(1);
+    }
+  });
+
+program
+  .command('propose-ticket')
+  .description('Propose a new ticket for review')
+  .argument('<title>', 'Ticket title')
+  .argument('<description>', 'Ticket description')
+  .option('-e, --epic <id>', 'Target epic ID')
+  .option('-a, --assignee <name>', 'Assignee name')
+  .option('-p, --priority <level>', 'Priority: low, medium, high, critical')
+  .option('--points <number>', 'Story points', parseInt)
+  .option('-s, --source <context>', 'Source context (e.g., chat session, commit hash)')
+  .option('--created-by <who>', 'Creator: ai or human', 'ai')
+  .action(async (title: string, description: string, options) => {
+    try {
+      console.log(chalk.cyan('\n💡 Proposing new ticket...\n'));
+      
+      const proposedTicket = await ProposalGenerator.proposeTicket(title, description, {
+        targetEpicId: options.epic,
+        assignee: options.assignee,
+        priority: options.priority,
+        points: options.points,
+        source: options.source,
+        createdBy: options.createdBy,
+      });
+      
+      console.log(chalk.green(`✓ Proposed ticket ${proposedTicket.id}`));
+      console.log(`  Title: ${proposedTicket.title}`);
+      console.log(`  Status: ${chalk.yellow(proposedTicket.provenance.validationStatus)}`);
+      if (proposedTicket.targetEpicId) {
+        console.log(`  Target Epic: ${proposedTicket.targetEpicId}`);
+      }
+      console.log(`  Created by: ${proposedTicket.provenance.createdBy}`);
+      console.log(chalk.gray(`\n💾 Saved to proposals.yaml\n`));
+      
+    } catch (error) {
+      console.error(chalk.bold.red('\n✗ Error proposing ticket:'));
+      console.error(chalk.red(error instanceof Error ? error.message : 'Unknown error'));
+      process.exit(1);
+    }
+  });
+
+program
+  .command('propose-epic')
+  .description('Propose a new epic for review')
+  .argument('<title>', 'Epic title')
+  .argument('<description>', 'Epic description')
+  .option('-o, --owner <name>', 'Owner name')
+  .option('-s, --source <context>', 'Source context (e.g., chat session, commit hash)')
+  .option('--created-by <who>', 'Creator: ai or human', 'ai')
+  .action(async (title: string, description: string, options) => {
+    try {
+      console.log(chalk.cyan('\n💡 Proposing new epic...\n'));
+      
+      const proposedEpic = await ProposalGenerator.proposeEpic(title, description, {
+        owner: options.owner,
+        source: options.source,
+        createdBy: options.createdBy,
+      });
+      
+      console.log(chalk.green(`✓ Proposed epic ${proposedEpic.id}`));
+      console.log(`  Title: ${proposedEpic.title}`);
+      console.log(`  Status: ${chalk.yellow(proposedEpic.provenance.validationStatus)}`);
+      console.log(`  Created by: ${proposedEpic.provenance.createdBy}`);
+      console.log(chalk.gray(`\n💾 Saved to proposals.yaml\n`));
+      
+    } catch (error) {
+      console.error(chalk.bold.red('\n✗ Error proposing epic:'));
+      console.error(chalk.red(error instanceof Error ? error.message : 'Unknown error'));
+      process.exit(1);
+    }
+  });
+
+program
+  .command('list-proposals')
+  .description('List all proposed epics and tickets')
+  .option('-f, --file <path>', 'Path to proposals YAML file', 'proposals.yaml')
+  .action(async (options) => {
+    try {
+      const proposals = await ProposalGenerator.loadProposals(options.file);
+      
+      console.log(chalk.bold.cyan('\n📝 Proposals'));
+      console.log(chalk.gray(`Last updated: ${proposals.lastUpdated}\n`));
+      
+      if (proposals.proposedEpics.length === 0 && proposals.proposedTickets.length === 0) {
+        console.log(chalk.yellow('No proposals found.\n'));
+        return;
+      }
+
+      if (proposals.proposedEpics.length > 0) {
+        console.log(chalk.bold('Proposed Epics:'));
+        proposals.proposedEpics.forEach((epic, index) => {
+          const statusColor = epic.provenance.validationStatus === 'valid' ? 'green' : 'red';
+          console.log(`\n${index + 1}. ${chalk.bold(epic.title)}`);
+          console.log(`   ID: ${chalk.cyan(epic.id)}`);
+          console.log(`   Validation: ${chalk[statusColor](epic.provenance.validationStatus)}`);
+          console.log(`   Created by: ${epic.provenance.createdBy} at ${epic.provenance.createdAt}`);
+          if (epic.provenance.source) {
+            console.log(`   Source: ${epic.provenance.source}`);
+          }
+          if (epic.provenance.validationErrors) {
+            console.log(chalk.red(`   Errors: ${epic.provenance.validationErrors.join(', ')}`));
+          }
+        });
+        console.log('');
+      }
+
+      if (proposals.proposedTickets.length > 0) {
+        console.log(chalk.bold('Proposed Tickets:'));
+        proposals.proposedTickets.forEach((ticket, index) => {
+          const statusColor = ticket.provenance.validationStatus === 'valid' ? 'green' : 'red';
+          console.log(`\n${index + 1}. ${chalk.bold(ticket.title)}`);
+          console.log(`   ID: ${chalk.cyan(ticket.id)}`);
+          console.log(`   Validation: ${chalk[statusColor](ticket.provenance.validationStatus)}`);
+          if (ticket.targetEpicId) {
+            console.log(`   Target Epic: ${ticket.targetEpicId}`);
+          }
+          console.log(`   Created by: ${ticket.provenance.createdBy} at ${ticket.provenance.createdAt}`);
+          if (ticket.provenance.source) {
+            console.log(`   Source: ${ticket.provenance.source}`);
+          }
+          if (ticket.provenance.validationErrors) {
+            console.log(chalk.red(`   Errors: ${ticket.provenance.validationErrors.join(', ')}`));
+          }
+        });
+        console.log('');
+      }
+      
+    } catch (error) {
+      console.error(chalk.bold.red('\n✗ Error loading proposals:'));
       console.error(chalk.red(error instanceof Error ? error.message : 'Unknown error'));
       process.exit(1);
     }
