@@ -3,7 +3,7 @@ version: "0.1"
 epics:
   - id: EPIC-001
     title: Define the Core Backlog System
-    status: active
+    status: completed
     description: >
       Create the foundational YAML-based backlog system with CLI and validation
       logic. The goal is to enable human and AI collaboration via structured
@@ -38,7 +38,7 @@ epics:
         points: 2
   - id: EPIC-002
     title: Integrate Replit AI into Development Loop
-    status: planned
+    status: completed
     description: >
       Use Replit AI to build and evolve the backlog tool itself. The AI should
       execute tickets assigned to 'ai' and update their statuses.
@@ -62,46 +62,77 @@ epics:
         assignee: ai
         priority: critical
         points: 8
-  - id: EPIC-003
-    title: Conversational Planning and Approval Loop
-    status: planned
-    description: >
-      Enable humans and AI to co-create backlog items from natural-language
-      discussions. The AI should draft, validate, and propose structured YAML
-      updates for review.
-    owner: human
-    tickets:
-      - id: TICKET-006
-        title: Design proposal buffer format
-        status: done
+    - id: EPIC-003
+      title: Conversational Planning and Approval Loop
+      status: planned
+      description: >
+        Enable humans and AI to co-create backlog items from natural-language
+        discussions. The AI should draft, validate, and propose structured YAML
+        updates for review.
+      owner: human
+      tickets:
+        - id: TICKET-006
+          title: Design proposal buffer format
+          status: done
+          description: >
+            Create a lightweight YAML schema (e.g. proposals.yaml) that stores new
+            epics/tickets before human approval. Include metadata for validation
+            errors and source context.
+          assignee: ai
+          priority: high
+        - id: TICKET-007
+          title: Implement AI proposal generation
+          status: done
+          description: >
+            Allow AI to read chat context or commit diffs and draft new tickets
+            using the proposal schema. Ensure all output passes Zod validation
+            before merging.
+          assignee: ai
+          priority: high
+        - id: TICKET-008
+          title: Add human approval workflow
+          status: done
+          description: >
+            Build CLI and/or UI interface to review AI proposals, accept or reject
+            them, and merge approved items into backlog.yaml.
+          assignee: ai
+          priority: medium
+        - id: TICKET-009
+          title: Track provenance and validation
+          status: done
+          description: >
+            Automatically append metadata for who/what created each ticket,
+            validation result, and merge timestamp for full auditability.
+          assignee: ai
+          priority: medium
+      - id: EPIC-004
+        title: Visual Backlog UI
+        status: planned
         description: >
-          Create a lightweight YAML schema (e.g. proposals.yaml) that stores new
-          epics/tickets before human approval. Include metadata for validation
-          errors and source context.
-        assignee: ai
-        priority: high
-      - id: TICKET-007
-        title: Implement AI proposal generation
-        status: done
-        description: >
-          Allow AI to read chat context or commit diffs and draft new tickets
-          using the proposal schema. Ensure all output passes Zod validation
-          before merging.
-        assignee: ai
-        priority: high
-      - id: TICKET-008
-        title: Add human approval workflow
-        status: done
-        description: >
-          Build CLI and/or UI interface to review AI proposals, accept or reject
-          them, and merge approved items into backlog.yaml.
-        assignee: ai
-        priority: medium
-      - id: TICKET-009
-        title: Track provenance and validation
-        status: done
-        description: >
-          Automatically append metadata for who/what created each ticket,
-          validation result, and merge timestamp for full auditability.
-        assignee: ai
-        priority: medium
+          Build a lightweight web interface to render backlog.yaml, allowing humans to
+          view, approve, and reject AI-generated tickets without using the CLI.
+        owner: human
+        tickets:
+          - id: TICKET-010
+            title: Build web view for backlog.yaml
+            status: todo
+            assignee: ai
+            description: >
+              Create a minimal Next.js app that reads backlog.yaml via the parser
+              and displays epics and tickets in a clean visual layout.
+          - id: TICKET-011
+            title: Add approve/reject interactions
+            status: todo
+            assignee: ai
+            description: >
+              Implement buttons and simple state handling to approve, reject, or
+              edit proposed tickets, updating the YAML file in place.
+          - id: TICKET-012
+            title: Sync changes between CLI and UI
+            status: todo
+            assignee: ai
+            description: >
+              Ensure that changes made via UI reflect in the CLI immediately and vice versa.
+        
+  
+  
