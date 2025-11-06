@@ -1,0 +1,276 @@
+
+# BAC User Guide
+
+Welcome to **Backlog as Code (BAC)** - a CLI tool for managing your product backlog using version-controlled YAML files.
+
+## Table of Contents
+
+- [Getting Started](#getting-started)
+- [Commands](#commands)
+- [Backlog File Structure](#backlog-file-structure)
+- [Workflows](#workflows)
+- [Tips & Best Practices](#tips--best-practices)
+
+## Getting Started
+
+### Prerequisites
+
+- Node.js installed on your system
+- A `backlog.yaml` file in your project directory
+
+### Installation
+
+No installation required! Just run commands using `npx`:
+
+```bash
+npx bac <command>
+```
+
+Or use the npm script:
+
+```bash
+npm start <command>
+```
+
+## Commands
+
+### `list` - View Your Backlog
+
+Displays all epics and tickets in a formatted, color-coded view.
+
+**Usage:**
+```bash
+npx bac list
+```
+
+**With custom file:**
+```bash
+npx bac list --file path/to/backlog.yaml
+```
+
+**Output includes:**
+- Epic titles, IDs, and status badges
+- Owner information
+- Nested tickets with status, priority, and story points
+- Assignee details
+- Summary statistics
+
+### `update` - Change Status
+
+Updates the status of any ticket or epic.
+
+**Usage:**
+```bash
+npx bac update <TICKET-ID> <new-status>
+```
+
+**Examples:**
+```bash
+# Mark a ticket as in-progress
+npx bac update TICKET-003 in-progress
+
+# Mark an epic as completed
+npx bac update EPIC-001 completed
+
+# Mark a ticket as done
+npx bac update TICKET-005 done
+```
+
+**Valid Ticket Statuses:**
+- `todo` - Not started
+- `in-progress` - Currently being worked on
+- `done` - Completed
+- `blocked` - Waiting on dependencies
+
+**Valid Epic Statuses:**
+- `planned` - Not started
+- `active` - Currently in progress
+- `completed` - Finished
+- `archived` - Archived for reference
+
+### `ai-execute` - AI Task List
+
+Shows all tickets assigned to "ai" with status "todo" - ready for AI execution.
+
+**Usage:**
+```bash
+npx bac ai-execute
+```
+
+**Dry run mode (preview only):**
+```bash
+npx bac ai-execute --dry-run
+```
+
+**Output includes:**
+- All AI-assigned tickets ready to work on
+- Epic context for each ticket
+- Priority levels
+- Descriptions and next steps
+
+## Backlog File Structure
+
+Your `backlog.yaml` file should follow this format:
+
+```yaml
+name: "Your Project Name"
+version: "1.0"
+epics:
+  - id: "EPIC-001"
+    title: "Epic Title"
+    status: "active"
+    description: "What this epic achieves"
+    owner: "human"
+    tickets:
+      - id: "TICKET-001"
+        title: "Ticket Title"
+        status: "todo"
+        assignee: "ai"
+        priority: "high"
+        points: 5
+        description: "Detailed description of the work"
+```
+
+### Field Reference
+
+**Epic Fields:**
+- `id` (required): Unique identifier (e.g., EPIC-001)
+- `title` (required): Short, descriptive name
+- `status` (required): planned | active | completed | archived
+- `description` (optional): Detailed explanation
+- `owner` (optional): Who owns this epic
+- `tickets` (optional): Array of nested tickets
+
+**Ticket Fields:**
+- `id` (required): Unique identifier (e.g., TICKET-001)
+- `title` (required): Short, descriptive name
+- `status` (required): todo | in-progress | done | blocked
+- `description` (optional): Detailed work description
+- `assignee` (optional): Who's working on it (use "ai" for AI tasks)
+- `priority` (optional): low | medium | high | critical
+- `points` (optional): Story points (number)
+
+## Workflows
+
+### Human-AI Collaboration
+
+1. **Planning Phase:**
+   - Review backlog: `npx bac list`
+   - Identify work to assign to AI
+   - Set assignee to "ai" in backlog.yaml
+
+2. **AI Execution:**
+   - AI checks tasks: `npx bac ai-execute`
+   - AI implements the work
+   - AI updates status: `npx bac update TICKET-XXX done`
+
+3. **Human Review:**
+   - Review completed work
+   - Update epic statuses as needed
+   - Plan next iteration
+
+### Dogfooding Pattern
+
+Use BAC to manage its own development:
+
+1. Create tickets for new features
+2. Assign to "human" or "ai"
+3. Update statuses as work progresses
+4. Track progress with `list` command
+
+## Tips & Best Practices
+
+### Organize Your Backlog
+
+- **Keep epics focused:** Each epic should represent a cohesive theme
+- **Use descriptive IDs:** Follow patterns like EPIC-001, TICKET-001
+- **Set priorities:** Use the priority field to guide execution order
+- **Add story points:** Helps estimate effort and track velocity
+
+### Version Control
+
+Since your backlog is code:
+- Commit backlog.yaml to git
+- Review backlog changes in pull requests
+- Track backlog evolution over time
+- Branch for experimental planning
+
+### AI Assignment
+
+- Use `assignee: ai` for tasks suitable for AI execution
+- Set status to `todo` to make them appear in `ai-execute`
+- Provide detailed descriptions for better AI context
+- Review AI-completed work before marking epics as done
+
+### Status Management
+
+- Update statuses frequently to keep backlog current
+- Use `blocked` status when tickets have dependencies
+- Archive completed epics to reduce clutter
+- Mark tickets `in-progress` to show active work
+
+## Common Patterns
+
+### Weekly Planning
+```bash
+# Review the full backlog
+npx bac list
+
+# Check AI's task list
+npx bac ai-execute
+
+# Update priorities in backlog.yaml
+# Assign new work to human/ai
+```
+
+### Feature Development
+```bash
+# Mark epic as active
+npx bac update EPIC-002 active
+
+# Mark ticket as in-progress
+npx bac update TICKET-005 in-progress
+
+# Complete the work...
+
+# Mark as done
+npx bac update TICKET-005 done
+```
+
+### Retrospective
+```bash
+# Review completed work
+npx bac list
+
+# Archive old epics in backlog.yaml
+# Plan next sprint's tickets
+```
+
+## Troubleshooting
+
+**File not found error:**
+- Ensure `backlog.yaml` exists in current directory
+- Or use `--file` flag to specify path
+
+**Validation errors:**
+- Check status values match allowed values
+- Ensure all required fields are present
+- Verify YAML syntax is correct
+
+**ID not found:**
+- Double-check the ticket/epic ID
+- IDs are case-sensitive
+- Check backlog.yaml for the correct ID
+
+## Getting Help
+
+Run any command with `--help`:
+```bash
+npx bac --help
+npx bac list --help
+npx bac update --help
+```
+
+---
+
+**Happy planning! 🚀**
