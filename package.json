@@ -1,0 +1,32 @@
+{
+  "name": "backlog-as-code",
+  "version": "1.0.0",
+  "description": "A CLI tool for managing product backlogs in YAML files",
+  "main": "src/index.ts",
+  "bin": {
+    "bac": "./src/index.ts"
+  },
+  "scripts": {
+    "start": "ts-node src/index.ts",
+    "list": "ts-node src/index.ts list"
+  },
+  "keywords": [
+    "backlog",
+    "cli",
+    "yaml",
+    "project-management"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "chalk": "^4.1.2",
+    "commander": "^11.1.0",
+    "yaml": "^2.8.1",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.24",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.9.3"
+  }
+}
