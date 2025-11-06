@@ -335,9 +335,11 @@ export default function Home() {
                         {ticket.points && <span>📊 {ticket.points} pts</span>}
                       </div>
 
-                      <div className="ticket-description">
-                        {ticket.description || 'No description provided'}
-                      </div>
+                      {ticket.description && (
+                        <div className="ticket-description">
+                          {ticket.description}
+                        </div>
+                      )}
                     </div>
                   ))}
                 </div>
