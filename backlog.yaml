@@ -30,7 +30,7 @@ epics:
         points: 5
       - id: TICKET-003
         title: Dogfood the tool
-        status: in-progress
+        status: done
         description: |
           Use the CLI to manage its own progress and track upcoming features.
         assignee: human
@@ -129,8 +129,10 @@ epics:
         assignee: ai
       - id: TICKET-012
         title: Sync changes between CLI and UI
-        status: in-progress
+        status: done
         description: >
-          Ensure that changes made via UI reflect in the CLI immediately and
-          vice versa.
+          Ensure backlog.yaml serves as the source of truth, with both CLI and
+          UI reading from and writing to the same file.
         assignee: ai
+        priority: high
+        points: 5
