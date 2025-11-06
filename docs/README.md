@@ -45,6 +45,23 @@ npx bac list
 npx ts-node src/index.ts list --file path/to/your/backlog.yaml
 ```
 
+### Filter the backlog view
+
+Hide completed epics:
+```bash
+npx bac list --hide-completed
+```
+
+Hide done tickets:
+```bash
+npx bac list --hide-done
+```
+
+Combine filters to show only active work:
+```bash
+npx bac list --hide-completed --hide-done
+```
+
 ## Backlog File Format
 
 Your `backlog.yaml` file should follow this structure:

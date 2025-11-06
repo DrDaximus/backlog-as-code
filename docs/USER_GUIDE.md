@@ -48,12 +48,24 @@ npx bac list
 npx bac list --file path/to/backlog.yaml
 ```
 
+**Filter options:**
+```bash
+# Hide completed epics
+npx bac list --hide-completed
+
+# Hide done tickets
+npx bac list --hide-done
+
+# Show only active work (combine both filters)
+npx bac list --hide-completed --hide-done
+```
+
 **Output includes:**
 - Epic titles, IDs, and status badges
 - Owner information
 - Nested tickets with status, priority, and story points
 - Assignee details
-- Summary statistics
+- Summary statistics (updated based on active filters)
 
 ### `update` - Change Status
 
@@ -209,11 +221,21 @@ Since your backlog is code:
 - Archive completed epics to reduce clutter
 - Mark tickets `in-progress` to show active work
 
+### Filtering Views
+
+- Use `--hide-completed` during sprint planning to focus on upcoming work
+- Use `--hide-done` to see only pending and in-progress tickets
+- Combine both filters for a clean view of active work items
+- Run without filters occasionally to review completed work
+
 ## Common Patterns
 
 ### Weekly Planning
 ```bash
-# Review the full backlog
+# Review only active work
+npx bac list --hide-completed --hide-done
+
+# Review the full backlog (including completed items)
 npx bac list
 
 # Check AI's task list
