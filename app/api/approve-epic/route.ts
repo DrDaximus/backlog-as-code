@@ -10,9 +10,9 @@ export const runtime = 'nodejs';
 export async function POST(request: Request) {
   try {
     const { id } = await request.json();
+    const { execSync } = require('child_process');
     
     const proposals = await ProposalGenerator.loadProposals('proposals.yaml');
-    const backlog = await BacklogParser.loadBacklog('backlog.yaml');
     
     const proposalIndex = proposals.proposedEpics.findIndex(e => e.id === id);
     if (proposalIndex === -1) {
@@ -20,6 +20,22 @@ export async function POST(request: Request) {
     }
     
     const proposedEpic = proposals.proposedEpics[proposalIndex];
+    
+    // Ensure we're on the correct branch
+    const targetBranch = proposedEpic.provenance.branch;
+    try {
+      const currentBranch = execSync('git rev-parse --abbrev-ref HEAD', { encoding: 'utf-8' }).trim();
+      if (currentBranch !== targetBranch) {
+        return NextResponse.json({ 
+          error: `This proposal belongs to branch '${targetBranch}'. Please switch to that branch before approving.`,
+          targetBranch 
+        }, { status: 400 });
+      }
+    } catch (error) {
+      // Not a git repo, proceed anyway
+    }
+    
+    const backlog = await BacklogParser.loadBacklog('backlog.yaml');
     
     if (proposedEpic.provenance.validationStatus !== 'valid') {
       return NextResponse.json(

@@ -49,10 +49,20 @@ export class ProvenanceValidator {
     validationStatus: 'valid' | 'invalid' | 'pending' = 'pending',
     validationErrors?: string[]
   ): Provenance {
+    // Auto-detect current branch
+    const { execSync } = require('child_process');
+    let branch = 'main';
+    try {
+      branch = execSync('git rev-parse --abbrev-ref HEAD', { encoding: 'utf-8' }).trim();
+    } catch {
+      // Fallback to main if not in git repo
+    }
+
     return {
       createdBy,
       createdAt: new Date().toISOString(),
       source,
+      branch,
       validationStatus,
       validationErrors,
     };

@@ -1,4 +1,3 @@
-
 import { z } from 'zod';
 import { TicketSchema, EpicSchema } from './schema';
 
@@ -9,6 +8,7 @@ const ProvenanceSchema = z.object({
   createdBy: z.enum(['ai', 'human']),
   createdAt: z.string(), // ISO 8601 timestamp
   source: z.string().optional(), // e.g., "chat-2025-01-15", "commit-abc123"
+  branch: z.string(), // Track which branch this proposal belongs to
   validationStatus: z.enum(['valid', 'invalid', 'pending']),
   validationErrors: z.array(z.string()).optional(),
   lastModifiedAt: z.string().optional(), // ISO 8601 timestamp

@@ -515,6 +515,11 @@ export default function Home() {
                     <div>
                       <span className="epic-title">{epic.title}</span>
                       <span className="epic-id">{epic.id}</span>
+                      {epic.provenance.branch && (
+                        <span style={{ fontSize: "0.75rem", color: "#666", marginLeft: "0.5rem" }}>
+                          [{epic.provenance.branch}]
+                        </span>
+                      )}
                     </div>
                     <div
                       style={{
@@ -615,6 +620,11 @@ export default function Home() {
                     <div>
                       <span className="ticket-title">{ticket.title}</span>
                       <span className="ticket-id">{ticket.id}</span>
+                      {ticket.provenance.branch && (
+                        <span style={{ fontSize: "0.75rem", color: "#666", marginLeft: "0.5rem" }}>
+                          [{ticket.provenance.branch}]
+                        </span>
+                      )}
                     </div>
                     <div
                       style={{
