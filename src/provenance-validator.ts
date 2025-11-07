@@ -47,15 +47,19 @@ export class ProvenanceValidator {
     createdBy: 'ai' | 'human',
     source?: string,
     validationStatus: 'valid' | 'invalid' | 'pending' = 'pending',
-    validationErrors?: string[]
+    validationErrors?: string[],
+    providedBranch?: string
   ): Provenance {
-    // Auto-detect current branch
-    const { execSync } = require('child_process');
-    let branch = 'main';
-    try {
-      branch = execSync('git rev-parse --abbrev-ref HEAD', { encoding: 'utf-8' }).trim();
-    } catch {
-      // Fallback to main if not in git repo
+    // Use provided branch or auto-detect current branch
+    let branch = providedBranch;
+    if (!branch) {
+      const { execSync } = require('child_process');
+      branch = 'main';
+      try {
+        branch = execSync('git rev-parse --abbrev-ref HEAD', { encoding: 'utf-8' }).trim();
+      } catch {
+        // Fallback to main if not in git repo
+      }
     }
 
     return {

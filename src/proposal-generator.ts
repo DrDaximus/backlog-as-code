@@ -116,6 +116,7 @@ export class ProposalGenerator {
       targetEpicId?: string;
       source?: string;
       createdBy?: 'ai' | 'human';
+      branch?: string;
     } = {}
   ): Promise<ProposedTicket> {
     const proposals = await ProposalGenerator.loadProposals();
@@ -130,9 +131,13 @@ export class ProposalGenerator {
       priority: options.priority as any,
       points: options.points,
       targetEpicId: options.targetEpicId,
+      branch: options.branch,
       provenance: ProvenanceValidator.createProvenance(
         options.createdBy || 'ai',
-        options.source
+        options.source,
+        'pending',
+        undefined,
+        options.branch
       ),
     };
 
@@ -159,6 +164,7 @@ export class ProposalGenerator {
       owner?: string;
       source?: string;
       createdBy?: 'ai' | 'human';
+      branch?: string;
     } = {}
   ): Promise<ProposedEpic> {
     const proposals = await ProposalGenerator.loadProposals();
@@ -171,9 +177,13 @@ export class ProposalGenerator {
       description,
       owner: options.owner,
       tickets: [],
+      branch: options.branch,
       provenance: ProvenanceValidator.createProvenance(
         options.createdBy || 'ai',
-        options.source
+        options.source,
+        'pending',
+        undefined,
+        options.branch
       ),
     };
 
