@@ -1,5 +1,5 @@
 version: "0.1"
-lastUpdated: 2025-11-06T17:09:26.490Z
+lastUpdated: 2025-11-07T17:25:31.640Z
 proposedEpics:
   - id: EPIC-006
     title: Public Release Readiness
@@ -30,12 +30,12 @@ proposedTickets:
     assignee: human
     priority: high
     points: 5
-    targetEpicId: EPIC-006
     provenance:
       createdBy: human
       createdAt: 2025-11-06T16:02:36.473Z
       branch: main
       validationStatus: valid
+    targetEpicId: EPIC-006
   - id: TICKET-014
     title: Write comprehensive documentation
     status: todo
@@ -53,12 +53,12 @@ proposedTickets:
     assignee: human
     priority: high
     points: 3
-    targetEpicId: EPIC-006
     provenance:
       createdBy: human
       createdAt: 2025-11-06T16:02:44.007Z
       branch: main
       validationStatus: valid
+    targetEpicId: EPIC-006
   - id: TICKET-015
     title: Create GitHub repository
     status: todo
@@ -75,19 +75,19 @@ proposedTickets:
     assignee: human
     priority: medium
     points: 2
-    targetEpicId: EPIC-006
     provenance:
       createdBy: human
       createdAt: 2025-11-06T16:02:52.742Z
       branch: main
       validationStatus: valid
+    targetEpicId: EPIC-006
   - id: TICKET-016
     title: Implement UI Branch Filtering
     status: todo
     description: >
       Add functionality to the web UI to filter proposals by branch. This will
-      allow users to view proposals for specific branches, improving organization
-      and clarity. The implementation should include:
+      allow users to view proposals for specific branches, improving
+      organization and clarity. The implementation should include:
         - A dropdown or similar UI element to select a branch.
         - Logic to filter proposals based on the selected branch.
         - Clear indication of the currently active filter.
@@ -95,9 +95,9 @@ proposedTickets:
     assignee: human
     priority: medium
     points: 5
-    targetEpicId: EPIC-006
     provenance:
       createdBy: human
       createdAt: 2025-11-06T17:09:26.490Z
       branch: main
       validationStatus: valid
+    targetEpicId: EPIC-006
