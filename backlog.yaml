@@ -36,6 +36,41 @@ epics:
         assignee: human
         priority: medium
         points: 2
+      - id: TICKET-013
+        title: Package CLI for npm publication
+        status: todo
+        description: >
+          Prepare the CLI tool for publication to npm registry. This includes: -
+          Adding proper bin configuration in package.json for global
+          installation - Creating a comprehensive README with installation and
+          usage instructions - Setting up proper version management and
+          changelog - Testing the package installation locally using npm link -
+          Ensuring all dependencies are correctly specified - Adding keywords
+          and metadata for npm discoverability - Configuring .npmignore to
+          exclude unnecessary files from the package
+        assignee: human
+        priority: high
+        points: 5
+        createdAt: 2025-11-06T16:02:36.473Z
+        approvedAt: 2025-11-06T16:56:22.795Z
+      - id: TICKET-014
+        title: Write comprehensive documentation
+        status: todo
+        description: >
+          Create complete user-facing and developer documentation for the
+          backlog-as-code tool. This includes: - User guide explaining the YAML
+          schema and all available fields - Tutorial for getting started with
+          the CLI commands - Examples of common workflows (creating epics,
+          proposing tickets, approval process) - API documentation for the web
+          interface endpoints - Architecture overview explaining the proposal
+          buffer system - Best practices for human-AI collaboration using this
+          tool - Troubleshooting guide for common issues - Contributing
+          guidelines for future developers
+        assignee: human
+        priority: high
+        points: 3
+        createdAt: 2025-11-06T16:02:44.007Z
+        approvedAt: 2025-11-06T16:56:24.054Z
   - id: EPIC-002
     title: Integrate Replit AI into Development Loop
     status: completed
@@ -122,7 +157,7 @@ epics:
         assignee: ai
       - id: TICKET-011
         title: Add approve/reject interactions
-        status: todo
+        status: done
         description: >
           Implement buttons and simple state handling to approve, reject, or
           edit proposed tickets, updating the YAML file in place.
@@ -135,4 +170,12 @@ epics:
           UI reading from and writing to the same file.
         assignee: ai
         priority: high
-        points: 5
+  - id: EPIC-005
+    title: Premium Web Features & Monetization
+    status: planned
+    description: Build premium web application layer on top of the free CLI tool.
+      Add authentication via Repl Auth, team collaboration features, AI-powered
+      proposal generation, analytics dashboard, and third-party integrations.
+      Implement tiered pricing model with CLI remaining free forever.
+    owner: human
+    tickets: []

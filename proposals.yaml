@@ -77,25 +77,3 @@ proposedTickets:
       createdBy: human
       createdAt: 2025-11-06T16:02:52.742Z
       validationStatus: valid
-  - id: TICKET-016
-    title: Package CLI for npm publication
-    status: todo
-    description: >
-      Duplicate of TICKET-013. Prepare the CLI tool for publication to npm
-      registry. This includes: - Adding proper bin configuration in package.json
-      for global installation - Creating a comprehensive README with
-      installation and usage instructions - Setting up proper version management
-      and changelog - Testing the package installation locally using npm link -
-      Ensuring all dependencies are correctly specified - Adding keywords and
-      metadata for npm discoverability - Configuring .npmignore to exclude
-      unnecessary files from the package
-
-      NOTE: This appears to be a duplicate ticket and should likely be rejected
-      or merged with TICKET-013.
-    assignee: human
-    priority: high
-    points: 5
-    provenance:
-      createdBy: human
-      createdAt: 2025-11-06T16:03:34.780Z
-      validationStatus: valid
