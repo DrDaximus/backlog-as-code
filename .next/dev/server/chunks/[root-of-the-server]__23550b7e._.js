@@ -302,16 +302,19 @@ class ProvenanceValidator {
     }
     /**
    * Create provenance metadata for a new item
-   */ static createProvenance(createdBy, source, validationStatus = 'pending', validationErrors) {
-        // Auto-detect current branch
-        const { execSync } = __turbopack_context__.r("[externals]/child_process [external] (child_process, cjs)");
-        let branch = 'main';
-        try {
-            branch = execSync('git rev-parse --abbrev-ref HEAD', {
-                encoding: 'utf-8'
-            }).trim();
-        } catch  {
-        // Fallback to main if not in git repo
+   */ static createProvenance(createdBy, source, validationStatus = 'pending', validationErrors, providedBranch) {
+        // Use provided branch or auto-detect current branch
+        let branch = providedBranch;
+        if (!branch) {
+            const { execSync } = __turbopack_context__.r("[externals]/child_process [external] (child_process, cjs)");
+            branch = 'main';
+            try {
+                branch = execSync('git rev-parse --abbrev-ref HEAD', {
+                    encoding: 'utf-8'
+                }).trim();
+            } catch  {
+            // Fallback to main if not in git repo
+            }
         }
         return {
             createdBy,
@@ -491,7 +494,8 @@ class ProposalGenerator {
             priority: options.priority,
             points: options.points,
             targetEpicId: options.targetEpicId,
-            provenance: __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$provenance$2d$validator$2e$ts__$5b$app$2d$route$5d$__$28$ecmascript$29$__["ProvenanceValidator"].createProvenance(options.createdBy || 'ai', options.source)
+            branch: options.branch,
+            provenance: __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$provenance$2d$validator$2e$ts__$5b$app$2d$route$5d$__$28$ecmascript$29$__["ProvenanceValidator"].createProvenance(options.createdBy || 'ai', options.source, 'pending', undefined, options.branch)
         };
         // Validate the proposed ticket
         const validationResult = __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$provenance$2d$validator$2e$ts__$5b$app$2d$route$5d$__$28$ecmascript$29$__["ProvenanceValidator"].validateProposedTicket(proposedTicket);
@@ -512,7 +516,8 @@ class ProposalGenerator {
             description,
             owner: options.owner,
             tickets: [],
-            provenance: __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$provenance$2d$validator$2e$ts__$5b$app$2d$route$5d$__$28$ecmascript$29$__["ProvenanceValidator"].createProvenance(options.createdBy || 'ai', options.source)
+            branch: options.branch,
+            provenance: __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$provenance$2d$validator$2e$ts__$5b$app$2d$route$5d$__$28$ecmascript$29$__["ProvenanceValidator"].createProvenance(options.createdBy || 'ai', options.source, 'pending', undefined, options.branch)
         };
         // Validate the proposed epic
         const validationResult = __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$provenance$2d$validator$2e$ts__$5b$app$2d$route$5d$__$28$ecmascript$29$__["ProvenanceValidator"].validateProposedEpic(proposedEpic);
