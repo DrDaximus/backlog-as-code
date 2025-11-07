@@ -5,3 +5,4 @@ dist/
 
 # Proposals are ephemeral per-branch
 proposals.yaml
+backlog.yaml
