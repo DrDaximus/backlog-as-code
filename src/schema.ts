@@ -11,6 +11,7 @@ export const TicketSchema = z.object({
   assignee: z.string().optional(),
   priority: z.enum(['low', 'medium', 'high', 'critical']).optional(),
   points: z.number().optional(),
+  branch: z.string().optional(), // Git branch where ticket was created
   createdAt: z.string().optional(), // ISO 8601 timestamp
   approvedAt: z.string().optional(), // ISO 8601 timestamp
 });
@@ -22,6 +23,7 @@ export const EpicSchema = z.object({
   description: z.string().optional(),
   owner: z.string().optional(),
   tickets: z.array(TicketSchema).default([]),
+  branch: z.string().optional(), // Git branch where epic was created
   createdAt: z.string().optional(), // ISO 8601 timestamp
   approvedAt: z.string().optional(), // ISO 8601 timestamp
 });

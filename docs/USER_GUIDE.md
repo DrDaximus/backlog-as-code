@@ -1,4 +1,3 @@
-
 # BAC User Guide
 
 Welcome to **Backlog as Code (BAC)** - a CLI tool for managing your product backlog using version-controlled YAML files.
@@ -89,6 +88,12 @@ npx bac list --hide-completed --hide-done
 
 # Show master backlog with all branches
 npx bac list --all-branches
+
+# Show only items from current git branch
+npx bac list --current-branch
+
+# Combine branch filter with other filters
+npx bac list --current-branch --hide-completed --hide-done
 ```
 
 **Output includes:**

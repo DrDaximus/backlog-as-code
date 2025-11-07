@@ -20,88 +20,107 @@ program
   .option('-f, --file <path>', 'Path to backlog YAML file', 'backlog.yaml')
   .option('--hide-completed', 'Hide completed epics')
   .option('--hide-done', 'Hide done tickets')
-  .option('--all-branches', 'Show master backlog with all branches')
+  .option('--current-branch', 'Show only items from current git branch')
   .action(async (options) => {
-    if (options.allBranches) {
-      try {
-        const backlog = MasterBacklogManager.loadMasterBacklog();
-
-        console.log(chalk.bold.cyan(`\n📋 ${backlog.name} (All Branches)`));
-        console.log(chalk.gray(`Master backlog location: ${MasterBacklogManager.getMasterPath()}\n`));
-
-        const branches = new Set<string>();
-        backlog.epics.forEach(e => e.branch && branches.add(e.branch));
-
-        console.log(chalk.bold(`Branches: ${Array.from(branches).join(', ')}\n`));
-
-        backlog.epics.forEach((epic: Epic, index: number) => {
-          const statusColor = getStatusColor(epic.status);
-          const statusBadge = chalk[statusColor](` ${epic.status.toUpperCase()} `);
-          const branchBadge = epic.branch ? chalk.magenta(` [${epic.branch}]`) : '';
-          const branchStatusBadge = epic.branchStatus ? chalk.gray(` (${epic.branchStatus})`) : '';
-
-          console.log(chalk.bold(`${index + 1}. Epic: ${epic.title}${branchBadge}${branchStatusBadge}`));
-          console.log(`   ID: ${chalk.cyan(epic.id)} ${statusBadge}`);
-
-          if (epic.description) {
-            console.log(`   ${chalk.gray(epic.description)}`);
-          }
-
-          if (epic.owner) {
-            console.log(`   Owner: ${chalk.blue(epic.owner)}`);
-          }
-
-          if (epic.tickets && epic.tickets.length > 0) {
-            console.log(chalk.gray(`   Tickets (${epic.tickets.length}):`));
-            epic.tickets.forEach((ticket: Ticket, ticketIndex: number) => {
-              const ticketStatusColor = getTicketStatusColor(ticket.status);
-              const ticketBadge = chalk[ticketStatusColor](` ${ticket.status} `);
-              const ticketBranchBadge = ticket.branch ? chalk.magenta(` [${ticket.branch}]`) : '';
-              const priorityBadge = ticket.priority ? chalk.gray(` [${ticket.priority}]`) : '';
-              const points = ticket.points ? chalk.gray(` (${ticket.points}pts)`) : '';
-
-              console.log(`     ${ticketIndex + 1}. ${ticket.title}${ticketBranchBadge} ${ticketBadge}${priorityBadge}${points}`);
-            });
-          }
-          console.log('');
-        });
-
-        const totalTickets = backlog.epics.reduce((sum, epic) => sum + (epic.tickets?.length || 0), 0);
-        console.log(chalk.bold.green(`✓ Total: ${backlog.epics.length} epics, ${totalTickets} tickets\n`));
-        return;
-      } catch (error) {
-        console.error(chalk.bold.red('\n✗ Error loading master backlog:'));
-        console.error(chalk.red(error instanceof Error ? error.message : 'Unknown error'));
-        process.exit(1);
-      }
-    }
     try {
       const backlog = await BacklogParser.loadBacklog(options.file);
 
-      console.log(chalk.bold.cyan(`\n📋 ${backlog.name}`));
-      console.log(chalk.gray(`Version: ${backlog.version}\n`));
+      let currentBranch: string | undefined;
+      if (options.currentBranch) {
+        try {
+          const { execSync } = require('child_process');
+          currentBranch = execSync('git rev-parse --abbrev-ref HEAD', { encoding: 'utf-8' }).trim();
+        } catch (error) {
+          console.error(chalk.yellow('⚠ Could not determine current git branch'));
+        }
+      }
 
-      if (backlog.epics.length === 0) {
-        console.log(chalk.yellow('No epics found in backlog.'));
-        return;
+      if (currentBranch && options.allBranches) {
+        console.warn(chalk.yellow('Warning: --all-branches and --current-branch flags cannot be used together.'));
+        options.allBranches = false; // Prioritize --current-branch if both are specified
+      }
+
+
+      if (options.allBranches) {
+        try {
+          const masterBacklog = MasterBacklogManager.loadMasterBacklog();
+
+          console.log(chalk.bold.cyan(`\n📋 ${masterBacklog.name} (All Branches)`));
+          console.log(chalk.gray(`Master backlog location: ${MasterBacklogManager.getMasterPath()}\n`));
+
+          const branches = new Set<string>();
+          masterBacklog.epics.forEach(e => e.branch && branches.add(e.branch));
+
+          console.log(chalk.bold(`Branches: ${Array.from(branches).join(', ')}\n`));
+
+          masterBacklog.epics.forEach((epic: Epic, index: number) => {
+            const statusColor = getStatusColor(epic.status);
+            const statusBadge = chalk[statusColor](` ${epic.status.toUpperCase()} `);
+            const branchBadge = epic.branch ? chalk.magenta(` [${epic.branch}]`) : '';
+            const branchStatusBadge = epic.branchStatus ? chalk.gray(` (${epic.branchStatus})`) : '';
+
+            console.log(chalk.bold(`${index + 1}. Epic: ${epic.title}${branchBadge}${branchStatusBadge}`));
+            console.log(`   ID: ${chalk.cyan(epic.id)} ${statusBadge}`);
+
+            if (epic.description) {
+              console.log(`   ${chalk.gray(epic.description)}`);
+            }
+
+            if (epic.owner) {
+              console.log(`   Owner: ${chalk.blue(epic.owner)}`);
+            }
+
+            if (epic.tickets && epic.tickets.length > 0) {
+              console.log(chalk.gray(`   Tickets (${epic.tickets.length}):`));
+              epic.tickets.forEach((ticket: Ticket, ticketIndex: number) => {
+                const ticketStatusColor = getTicketStatusColor(ticket.status);
+                const ticketBadge = chalk[ticketStatusColor](` ${ticket.status} `);
+                const ticketBranchBadge = ticket.branch ? chalk.magenta(` [${ticket.branch}]`) : '';
+                const priorityBadge = ticket.priority ? chalk.gray(` [${ticket.priority}]`) : '';
+                const points = ticket.points ? chalk.gray(` (${ticket.points}pts)`) : '';
+
+                console.log(`     ${ticketIndex + 1}. ${ticket.title}${ticketBranchBadge} ${ticketBadge}${priorityBadge}${points}`);
+              });
+            }
+            console.log('');
+          });
+
+          const totalTickets = masterBacklog.epics.reduce((sum, epic) => sum + (epic.tickets?.length || 0), 0);
+          console.log(chalk.bold.green(`✓ Total: ${masterBacklog.epics.length} epics, ${totalTickets} tickets\n`));
+          return;
+        } catch (error) {
+          console.error(chalk.bold.red('\n✗ Error loading master backlog:'));
+          console.error(chalk.red(error instanceof Error ? error.message : 'Unknown error'));
+          process.exit(1);
+        }
+      }
+
+      let filteredEpics = backlog.epics;
+
+      if (currentBranch) {
+        filteredEpics = filteredEpics.filter(epic => epic.branch === currentBranch);
       }
 
       // Filter epics based on options
-      let filteredEpics = backlog.epics;
       if (options.hideCompleted) {
         filteredEpics = filteredEpics.filter(epic => epic.status !== 'completed');
       }
 
       if (filteredEpics.length === 0) {
-        console.log(chalk.yellow('No epics match the filter criteria.'));
+        if (currentBranch) {
+          console.log(chalk.yellow(`No epics found for the current branch "${currentBranch}".`));
+        } else {
+          console.log(chalk.yellow('No epics found in backlog or matching filter criteria.'));
+        }
         return;
       }
 
       filteredEpics.forEach((epic: Epic, index: number) => {
         const statusColor = getStatusColor(epic.status);
         const statusBadge = chalk[statusColor](` ${epic.status.toUpperCase()} `);
+        const branchBadge = epic.branch ? chalk.magenta(` [${epic.branch}]`) : '';
 
-        console.log(chalk.bold(`${index + 1}. Epic: ${epic.title}`));
+        console.log(chalk.bold(`${index + 1}. Epic: ${epic.title}${branchBadge}`));
         console.log(`   ID: ${chalk.cyan(epic.id)} ${statusBadge}`);
 
         if (epic.description) {
@@ -115,6 +134,11 @@ program
         if (epic.tickets && epic.tickets.length > 0) {
           // Filter tickets based on options
           let filteredTickets = epic.tickets;
+
+          if (currentBranch) {
+            filteredTickets = filteredTickets.filter(ticket => ticket.branch === currentBranch);
+          }
+
           if (options.hideDone) {
             filteredTickets = filteredTickets.filter(ticket => ticket.status !== 'done');
           }
@@ -124,19 +148,20 @@ program
           } else {
             console.log(chalk.gray(`   Tickets (${filteredTickets.length}):`));
             filteredTickets.forEach((ticket: Ticket, ticketIndex: number) => {
-            const ticketStatusColor = getTicketStatusColor(ticket.status);
-            const ticketBadge = chalk[ticketStatusColor](` ${ticket.status} `);
-            const priorityBadge = ticket.priority
-              ? chalk.gray(` [${ticket.priority}]`)
-              : '';
-            const points = ticket.points ? chalk.gray(` (${ticket.points}pts)`) : '';
+              const ticketStatusColor = getTicketStatusColor(ticket.status);
+              const ticketBadge = chalk[ticketStatusColor](` ${ticket.status} `);
+              const ticketBranchBadge = ticket.branch ? chalk.magenta(` [${ticket.branch}]`) : '';
+              const priorityBadge = ticket.priority
+                ? chalk.gray(` [${ticket.priority}]`)
+                : '';
+              const points = ticket.points ? chalk.gray(` (${ticket.points}pts)`) : '';
 
-            console.log(`     ${ticketIndex + 1}. ${ticket.title} ${ticketBadge}${priorityBadge}${points}`);
-            console.log(`        ID: ${chalk.cyan(ticket.id)}`);
+              console.log(`     ${ticketIndex + 1}. ${ticket.title}${ticketBranchBadge} ${ticketBadge}${priorityBadge}${points}`);
+              console.log(`        ID: ${chalk.cyan(ticket.id)}`);
 
-            if (ticket.assignee) {
-              console.log(`        Assignee: ${chalk.blue(ticket.assignee)}`);
-            }
+              if (ticket.assignee) {
+                console.log(`        Assignee: ${chalk.blue(ticket.assignee)}`);
+              }
             });
           }
         } else {
@@ -149,6 +174,9 @@ program
       // Calculate totals based on filtered results
       const totalTickets = filteredEpics.reduce((sum, epic) => {
         let tickets = epic.tickets || [];
+        if (currentBranch) {
+          tickets = tickets.filter(t => t.branch === currentBranch);
+        }
         if (options.hideDone) {
           tickets = tickets.filter(t => t.status !== 'done');
         }
@@ -229,6 +257,7 @@ program
   .option('--points <number>', 'Story points', parseInt)
   .option('-s, --source <context>', 'Source context (e.g., chat session, commit hash)')
   .option('--created-by <who>', 'Creator: ai or human', 'ai')
+  .option('--branch <branch>', 'Branch name for the ticket')
   .action(async (epicId: string, title: string, description: string, options) => {
     try {
       console.log(chalk.cyan('\n💡 Proposing new ticket...\n'));
@@ -240,6 +269,7 @@ program
         points: options.points,
         source: options.source,
         createdBy: options.createdBy,
+        branch: options.branch,
       });
 
       console.log(chalk.green(`✓ Proposed ticket ${proposedTicket.id}`));
@@ -249,6 +279,7 @@ program
         console.log(`  Target Epic: ${proposedTicket.targetEpicId}`);
       }
       console.log(`  Created by: ${proposedTicket.provenance.createdBy}`);
+      console.log(`  Branch: ${chalk.magenta(proposedTicket.branch)}`);
       console.log(chalk.gray(`\n💾 Saved to proposals.yaml\n`));
 
     } catch (error) {
@@ -266,6 +297,7 @@ program
   .option('-o, --owner <name>', 'Owner name')
   .option('-s, --source <context>', 'Source context (e.g., chat session, commit hash)')
   .option('--created-by <who>', 'Creator: ai or human', 'ai')
+  .option('--branch <branch>', 'Branch name for the epic')
   .action(async (title: string, description: string, options) => {
     try {
       console.log(chalk.cyan('\n💡 Proposing new epic...\n'));
@@ -274,12 +306,14 @@ program
         owner: options.owner,
         source: options.source,
         createdBy: options.createdBy,
+        branch: options.branch,
       });
 
       console.log(chalk.green(`✓ Proposed epic ${proposedEpic.id}`));
       console.log(`  Title: ${proposedEpic.title}`);
       console.log(`  Status: ${chalk.yellow(proposedEpic.provenance.validationStatus)}`);
       console.log(`  Created by: ${proposedEpic.provenance.createdBy}`);
+      console.log(`  Branch: ${chalk.magenta(proposedEpic.branch)}`);
       console.log(chalk.gray(`\n💾 Saved to proposals.yaml\n`));
 
     } catch (error) {
@@ -309,7 +343,8 @@ program
         console.log(chalk.bold('Proposed Epics:'));
         proposals.proposedEpics.forEach((epic, index) => {
           const statusColor = epic.provenance.validationStatus === 'valid' ? 'green' : 'red';
-          console.log(`\n${index + 1}. ${chalk.bold(epic.title)}`);
+          const branchBadge = epic.branch ? chalk.magenta(` [${epic.branch}]`) : '';
+          console.log(`\n${index + 1}. ${chalk.bold(epic.title)}${branchBadge}`);
           console.log(`   ID: ${chalk.cyan(epic.id)}`);
           console.log(`   Validation: ${chalk[statusColor](epic.provenance.validationStatus)}`);
           console.log(`   Created by: ${epic.provenance.createdBy} at ${epic.provenance.createdAt}`);
@@ -327,7 +362,8 @@ program
         console.log(chalk.bold('Proposed Tickets:'));
         proposals.proposedTickets.forEach((ticket, index) => {
           const statusColor = ticket.provenance.validationStatus === 'valid' ? 'green' : 'red';
-          console.log(`\n${index + 1}. ${chalk.bold(ticket.title)}`);
+          const branchBadge = ticket.branch ? chalk.magenta(` [${ticket.branch}]`) : '';
+          console.log(`\n${index + 1}. ${chalk.bold(ticket.title)}${branchBadge}`);
           console.log(`   ID: ${chalk.cyan(ticket.id)}`);
           console.log(`   Validation: ${chalk[statusColor](ticket.provenance.validationStatus)}`);
           if (ticket.targetEpicId) {
@@ -451,6 +487,8 @@ program
       const { provenance, ...epicData } = proposedEpic;
       epicData.createdAt = provenance.createdAt;
       epicData.approvedAt = new Date().toISOString();
+      epicData.branch = provenance.branch; // Keep branch info
+      epicData.branchStatus = 'active'; // Set default branch status
 
       backlog.epics.push(epicData);
 
@@ -526,7 +564,7 @@ program
         if (epic.id === id) {
           epic.status = status as any;
           found = true;
-          console.log(chalk.green(`✓ Updated ${id} status to ${status}`));
+          console.log(chalk.green(`✓ Updated epic ${id} status to ${status}`));
         }
 
         // Update ticket status
@@ -534,10 +572,24 @@ program
           if (ticket.id === id) {
             ticket.status = status as any;
             found = true;
-            console.log(chalk.green(`✓ Updated ${id} status to ${status}`));
+            console.log(chalk.green(`✓ Updated ticket ${id} status to ${status}`));
           }
         });
       });
+
+      // Check if the ID was found for updating
+      if (!found) {
+        // If not found in epics or tickets, try to update unassigned tickets
+        if (backlog.unassignedTickets) {
+          backlog.unassignedTickets.forEach((ticket: Ticket) => {
+            if (ticket.id === id) {
+              ticket.status = status as any;
+              found = true;
+              console.log(chalk.green(`✓ Updated unassigned ticket ${id} status to ${status}`));
+            }
+          });
+        }
+      }
 
       if (!found) {
         console.error(chalk.red(`✗ ID not found: ${id}`));
@@ -567,6 +619,15 @@ program
       const currentBranch = MasterBacklogManager.getCurrentBranch();
 
       console.log(chalk.cyan(`\n🔄 Syncing branch "${currentBranch}" to master backlog...\n`));
+
+      // Add branch information to all epics and tickets before syncing
+      branchBacklog.epics.forEach((epic: Epic) => {
+        if (!epic.branch) epic.branch = currentBranch;
+        epic.branchStatus = 'synced'; // Mark as synced
+        epic.tickets?.forEach((ticket: Ticket) => {
+          if (!ticket.branch) ticket.branch = currentBranch;
+        });
+      });
 
       MasterBacklogManager.syncToMaster(branchBacklog);
 
