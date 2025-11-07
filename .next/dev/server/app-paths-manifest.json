@@ -1,8 +1,5 @@
 {
-  "/api/approve-epic/route": "app/api/approve-epic/route.js",
-  "/api/approve-ticket/route": "app/api/approve-ticket/route.js",
   "/api/backlog/route": "app/api/backlog/route.js",
   "/api/proposals/route": "app/api/proposals/route.js",
-  "/api/update/route": "app/api/update/route.js",
   "/page": "app/page.js"
 }
