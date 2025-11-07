@@ -324,6 +324,11 @@ export default function Home() {
                     Epic {epicIndex + 1}. {epic.title}
                   </span>
                   <span className="epic-id">{epic.id}</span>
+                  {epic.branch && (
+                    <span style={{ fontSize: "0.75rem", color: "#666", marginLeft: "0.5rem" }}>
+                      [{epic.branch}]
+                    </span>
+                  )}
                 </div>
                 <div
                   style={{
@@ -382,6 +387,11 @@ export default function Home() {
                             {ticketIndex + 1}. {ticket.title}
                           </span>
                           <span className="ticket-id">{ticket.id}</span>
+                          {ticket.branch && (
+                            <span style={{ fontSize: "0.75rem", color: "#666", marginLeft: "0.5rem" }}>
+                              [{ticket.branch}]
+                            </span>
+                          )}
                         </div>
                         <div
                           style={{
@@ -778,6 +788,11 @@ export default function Home() {
                       {ticketIndex + 1}. {ticket.title}
                     </span>
                     <span className="ticket-id">{ticket.id}</span>
+                    {ticket.branch && (
+                      <span style={{ fontSize: "0.75rem", color: "#666", marginLeft: "0.5rem" }}>
+                        [{ticket.branch}]
+                      </span>
+                    )}
                   </div>
                   <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
                     <span className={`status-badge status-${ticket.status}`}>
