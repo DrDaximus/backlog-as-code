@@ -873,7 +873,6 @@ export default function Home() {
           </div>
         </div>
           )}
-        </>
       )}
 
       {/* Proposals Section */}
