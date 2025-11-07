@@ -3,6 +3,5 @@ dist/
 *.log
 .DS_Store
 
-# Backlog state files (master backlog lives outside git)
-backlog.yaml
+# Proposals are ephemeral per-branch
 proposals.yaml
