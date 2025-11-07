@@ -342,60 +342,61 @@ export default function Home() {
                           <button
                             className="action-btn start-btn"
                             onClick={() => updateStatus(ticket.id, "in-progress")}
-                            title="Start working on this ticket"
+                            title="Start working"
                           >
-                            ▶
+                            ▶ Start
                           </button>
                         )}
                         {ticket.status === "in-progress" && (
                           <button
-                            className="action-btn complete-btn"
+                            className="action-btn approve-btn"
                             onClick={() => updateStatus(ticket.id, "done")}
-                            title="Mark as complete"
+                            title="Mark as done"
                           >
-                            ✓
+                            ✓ Done
+                          </button>
+                        )}
+                        {ticket.status !== "blocked" && ticket.status !== "done" && (
+                          <button
+                            className="action-btn reject-btn"
+                            onClick={() => updateStatus(ticket.id, "blocked")}
+                            title="Block ticket"
+                          >
+                            ✕ Block
                           </button>
                         )}
                       </div>
                     </div>
+
+                    <div className="ticket-meta">
+                      {ticket.assignee && (
+                        <span className="assignee-badge">
+                          {ticket.assignee}
+                        </span>
+                      )}
+                      {ticket.priority && (
+                        <span className={`priority-badge priority-${ticket.priority}`}>
+                          {ticket.priority}
+                        </span>
+                      )}
+                      {ticket.points && <span>{ticket.points} pts</span>}
+                    </div>
+
                     {ticket.description && (
                       <div>
-                        <button
-                          onClick={() => toggleDescription(ticket.id)}
-                          style={{
-                            background: "none",
-                            border: "none",
-                            color: "#0066cc",
-                            cursor: "pointer",
-                            padding: "0.25rem 0",
-                            fontSize: "0.9rem",
-                            display: "flex",
-                            alignItems: "center",
-                            gap: "0.25rem",
-                          }}
-                        >
-                          {expandedDescriptions[ticket.id] ? "▼" : "▶"} Description
-                        </button>
-                        {expandedDescriptions[ticket.id] && (
-                          <div style={{ marginTop: "0.5rem", color: "#666", whiteSpace: "pre-wrap" }}>
-                            {ticket.description}
-                          </div>
+                        <div className="ticket-description">
+                          {expandedTickets.has(ticket.id)
+                            ? ticket.description
+                            : truncateDescription(ticket.description)}
+                        </div>
+                        {ticket.description.length > 100 && (
+                          <button
+                            className="expand-btn"
+                            onClick={() => toggleTicketDescription(ticket.id)}
+                          >
+                            {expandedTickets.has(ticket.id) ? '▲ Show less' : '▼ Show more'}
+                          </button>
                         )}
-                      </div>
-                    )}
-                    {ticket.assignee && (
-                      <div style={{ marginTop: "0.5rem", fontSize: "0.9rem" }}>
-                        <strong>Assignee:</strong> {ticket.assignee}
-                      </div>
-                    )}
-                    {ticket.priority && (
-                      <div style={{ marginTop: "0.25rem", fontSize: "0.9rem" }}>
-                        <strong>Priority:</strong> {ticket.priority}
-                      </div>
-                    )}
-                    {ticket.points && (
-                      <div style={{ marginTop: "0.25rem", fontSize: "0.9rem" }}>
-                        <strong>Points:</strong> {ticket.points}
                       </div>
                     )}
                     {ticket.createdAt && (
