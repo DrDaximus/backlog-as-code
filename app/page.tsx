@@ -773,8 +773,8 @@ export default function Home() {
         </div>
       )}
 
-      {/* Unassigned Tickets Section */}
-      {backlog.unassignedTickets && backlog.unassignedTickets.length > 0 && (
+          {/* Unassigned Tickets Section */}
+          {backlog.unassignedTickets && backlog.unassignedTickets.length > 0 && (
         <div style={{ marginTop: "3rem" }}>
           <h2 style={{ marginBottom: "1rem", color: "#666" }}>
             Unassigned Tickets ({backlog.unassignedTickets.length})
@@ -872,6 +872,8 @@ export default function Home() {
             ))}
           </div>
         </div>
+          )}
+        </>
       )}
 
       {/* Proposals Section */}
