@@ -25,13 +25,13 @@ program
     if (options.allBranches) {
       try {
         const backlog = MasterBacklogManager.loadMasterBacklog();
-        
+
         console.log(chalk.bold.cyan(`\n📋 ${backlog.name} (All Branches)`));
         console.log(chalk.gray(`Master backlog location: ${MasterBacklogManager.getMasterPath()}\n`));
 
         const branches = new Set<string>();
         backlog.epics.forEach(e => e.branch && branches.add(e.branch));
-        
+
         console.log(chalk.bold(`Branches: ${Array.from(branches).join(', ')}\n`));
 
         backlog.epics.forEach((epic: Epic, index: number) => {
@@ -126,8 +126,8 @@ program
             filteredTickets.forEach((ticket: Ticket, ticketIndex: number) => {
             const ticketStatusColor = getTicketStatusColor(ticket.status);
             const ticketBadge = chalk[ticketStatusColor](` ${ticket.status} `);
-            const priorityBadge = ticket.priority 
-              ? chalk.gray(` [${ticket.priority}]`) 
+            const priorityBadge = ticket.priority
+              ? chalk.gray(` [${ticket.priority}]`)
               : '';
             const points = ticket.points ? chalk.gray(` (${ticket.points}pts)`) : '';
 
@@ -388,7 +388,7 @@ program
 
       // Find target epic or add to unassigned tickets if no epic assigned
       let targetEpic = backlog.epics.find(e => e.id === targetEpicId);
-      
+
       if (targetEpic) {
         if (!targetEpic.tickets) {
           targetEpic.tickets = [];
@@ -447,12 +447,10 @@ program
         process.exit(1);
       }
 
-      // Remove provenance metadata for backlog, but preserve createdAt, branch and add approvedAt
+      // Remove provenance metadata for backlog, preserve createdAt and add approvedAt
       const { provenance, ...epicData } = proposedEpic;
       epicData.createdAt = provenance.createdAt;
       epicData.approvedAt = new Date().toISOString();
-      epicData.branch = provenance.branch;
-      epicData.branchStatus = 'active';
 
       backlog.epics.push(epicData);
 
@@ -567,14 +565,14 @@ program
     try {
       const branchBacklog = await BacklogParser.loadBacklog(options.file);
       const currentBranch = MasterBacklogManager.getCurrentBranch();
-      
+
       console.log(chalk.cyan(`\n🔄 Syncing branch "${currentBranch}" to master backlog...\n`));
-      
+
       MasterBacklogManager.syncToMaster(branchBacklog);
-      
+
       console.log(chalk.green(`✓ Synced ${branchBacklog.epics.length} epics to master backlog`));
       console.log(chalk.gray(`  Master location: ${MasterBacklogManager.getMasterPath()}\n`));
-      
+
     } catch (error) {
       console.error(chalk.bold.red('\n✗ Error syncing to master:'));
       console.error(chalk.red(error instanceof Error ? error.message : 'Unknown error'));

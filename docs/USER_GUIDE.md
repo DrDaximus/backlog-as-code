@@ -91,22 +91,6 @@ npx bac list --hide-completed --hide-done
 npx bac list --all-branches
 ```
 
-### `sync` - Sync to Master Backlog
-
-Push your current branch's backlog to the master backlog (stored at `~/.bac/master-backlog.yaml`).
-
-**Usage:**
-```bash
-npx bac sync
-```
-
-This command:
-- Detects your current git branch
-- Adds branch metadata to all epics and tickets
-- Syncs to master backlog outside version control
-- Allows you to see work from abandoned/active branches
-```
-
 **Output includes:**
 - Epic titles, IDs, and status badges
 - Owner information

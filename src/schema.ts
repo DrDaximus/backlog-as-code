@@ -13,9 +13,6 @@ export const TicketSchema = z.object({
   points: z.number().optional(),
   createdAt: z.string().optional(), // ISO 8601 timestamp
   approvedAt: z.string().optional(), // ISO 8601 timestamp
-  branch: z.string().optional(), // Which branch this ticket is from
-  branchStatus: z.enum(['active', 'merged', 'abandoned']).optional(),
-  mergedAt: z.string().optional(), // When merged to main
 });
 
 export const EpicSchema = z.object({
@@ -27,9 +24,6 @@ export const EpicSchema = z.object({
   tickets: z.array(TicketSchema).default([]),
   createdAt: z.string().optional(), // ISO 8601 timestamp
   approvedAt: z.string().optional(), // ISO 8601 timestamp
-  branch: z.string().optional(), // Which branch this epic is from
-  branchStatus: z.enum(['active', 'merged', 'abandoned']).optional(),
-  mergedAt: z.string().optional(), // When merged to main
 });
 
 export const BacklogSchema = z.object({
