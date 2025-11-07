@@ -153,7 +153,7 @@ epics:
         branch: main
   - id: EPIC-004
     title: Visual Backlog UI
-    status: planned
+    status: active
     description: >
       Build a lightweight web interface to render backlog.yaml, allowing humans
       to view, approve, and reject AI-generated tickets without using the CLI.
@@ -184,6 +184,34 @@ epics:
         assignee: ai
         priority: high
         branch: main
+      - id: TICKET-017
+        title: Add Branch Filtering UI
+        status: todo
+        description: >-
+          Implement UI controls in the web interface to filter the backlog view by
+          branch. Add a dropdown/filter component that allows users to:
+
+          - View all branches (default)
+
+          - Filter to show only current branch
+
+          - Filter to show specific branch
+
+          - Show branch badges on epics/tickets in the UI
+
+
+          This should integrate with the existing master backlog functionality and
+          provide visual indicators of which branch each item belongs to.
+
+
+          The filter should work on both the Backlog and Proposals tabs, and persist
+          across tab switches.
+        assignee: human
+        priority: medium
+        points: 3
+        createdAt: 2025-11-07T17:25:05.544Z
+        approvedAt: 2025-11-07T17:25:31.640Z
+        branch: master-backlog
   - id: EPIC-005
     title: Premium Web Features & Monetization
     status: planned
@@ -194,31 +222,4 @@ epics:
     owner: human
     tickets: []
 unassignedTickets:
-  - id: TICKET-017
-    title: Add Branch Filtering UI
-    status: todo
-    description: >-
-      Implement UI controls in the web interface to filter the backlog view by
-      branch. Add a dropdown/filter component that allows users to:
-
-      - View all branches (default)
-
-      - Filter to show only current branch
-
-      - Filter to show specific branch
-
-      - Show branch badges on epics/tickets in the UI
-
-
-      This should integrate with the existing master backlog functionality and
-      provide visual indicators of which branch each item belongs to.
-
-
-      The filter should work on both the Backlog and Proposals tabs, and persist
-      across tab switches.
-    assignee: human
-    priority: medium
-    points: 3
-    createdAt: 2025-11-07T17:25:05.544Z
-    approvedAt: 2025-11-07T17:25:31.640Z
-    branch: master-backlog
+  []
