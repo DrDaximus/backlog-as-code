@@ -379,10 +379,12 @@ program
         process.exit(1);
       }
 
-      // Remove provenance metadata for backlog, but preserve createdAt and add approvedAt
+      // Remove provenance metadata for backlog, but preserve createdAt, branch and add approvedAt
       const { provenance, targetEpicId, ...ticketData } = proposedTicket;
       ticketData.createdAt = provenance.createdAt;
       ticketData.approvedAt = new Date().toISOString();
+      ticketData.branch = provenance.branch;
+      ticketData.branchStatus = 'active';
 
       // Find target epic or add to unassigned tickets if no epic assigned
       let targetEpic = backlog.epics.find(e => e.id === targetEpicId);
@@ -445,10 +447,12 @@ program
         process.exit(1);
       }
 
-      // Remove provenance metadata for backlog, but preserve createdAt and add approvedAt
+      // Remove provenance metadata for backlog, but preserve createdAt, branch and add approvedAt
       const { provenance, ...epicData } = proposedEpic;
       epicData.createdAt = provenance.createdAt;
       epicData.approvedAt = new Date().toISOString();
+      epicData.branch = provenance.branch;
+      epicData.branchStatus = 'active';
 
       backlog.epics.push(epicData);
 
