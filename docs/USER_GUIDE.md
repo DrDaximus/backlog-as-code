@@ -32,6 +32,34 @@ Or use the npm script:
 npm start <command>
 ```
 
+## Multi-Branch Workflow
+
+BAC now supports a **master backlog** that tracks work across all branches:
+
+- Your branch-specific `backlog.yaml` stays gitignored (won't cause merge conflicts)
+- A master backlog at `~/.bac/master-backlog.yaml` aggregates all branch work
+- Use `sync` to push your current branch state to the master
+- Use `list --all-branches` to see work across all branches
+
+### Typical Workflow
+
+```bash
+# On feature branch: work on tickets, update backlog
+npx bac update TICKET-001 done
+
+# Sync your branch work to master backlog
+npx bac sync
+
+# Switch to another branch
+git checkout main
+
+# View all work across branches
+npx bac list --all-branches
+
+# View just this branch
+npx bac list
+```
+
 ## Commands
 
 ### `list` - View Your Backlog
@@ -58,6 +86,25 @@ npx bac list --hide-done
 
 # Show only active work (combine both filters)
 npx bac list --hide-completed --hide-done
+
+# Show master backlog with all branches
+npx bac list --all-branches
+```
+
+### `sync` - Sync to Master Backlog
+
+Push your current branch's backlog to the master backlog (stored at `~/.bac/master-backlog.yaml`).
+
+**Usage:**
+```bash
+npx bac sync
+```
+
+This command:
+- Detects your current git branch
+- Adds branch metadata to all epics and tickets
+- Syncs to master backlog outside version control
+- Allows you to see work from abandoned/active branches
 ```
 
 **Output includes:**

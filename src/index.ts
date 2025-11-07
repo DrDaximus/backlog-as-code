@@ -4,6 +4,7 @@ import { Command } from 'commander';
 import chalk from 'chalk';
 import { BacklogParser } from './parser';
 import { ProposalGenerator } from './proposal-generator';
+import { MasterBacklogManager } from './master-backlog';
 import type { Epic, Ticket } from './schema';
 
 const program = new Command();
@@ -19,7 +20,61 @@ program
   .option('-f, --file <path>', 'Path to backlog YAML file', 'backlog.yaml')
   .option('--hide-completed', 'Hide completed epics')
   .option('--hide-done', 'Hide done tickets')
+  .option('--all-branches', 'Show master backlog with all branches')
   .action(async (options) => {
+    if (options.allBranches) {
+      try {
+        const backlog = MasterBacklogManager.loadMasterBacklog();
+        
+        console.log(chalk.bold.cyan(`\n📋 ${backlog.name} (All Branches)`));
+        console.log(chalk.gray(`Master backlog location: ${MasterBacklogManager.getMasterPath()}\n`));
+
+        const branches = new Set<string>();
+        backlog.epics.forEach(e => e.branch && branches.add(e.branch));
+        
+        console.log(chalk.bold(`Branches: ${Array.from(branches).join(', ')}\n`));
+
+        backlog.epics.forEach((epic: Epic, index: number) => {
+          const statusColor = getStatusColor(epic.status);
+          const statusBadge = chalk[statusColor](` ${epic.status.toUpperCase()} `);
+          const branchBadge = epic.branch ? chalk.magenta(` [${epic.branch}]`) : '';
+          const branchStatusBadge = epic.branchStatus ? chalk.gray(` (${epic.branchStatus})`) : '';
+
+          console.log(chalk.bold(`${index + 1}. Epic: ${epic.title}${branchBadge}${branchStatusBadge}`));
+          console.log(`   ID: ${chalk.cyan(epic.id)} ${statusBadge}`);
+
+          if (epic.description) {
+            console.log(`   ${chalk.gray(epic.description)}`);
+          }
+
+          if (epic.owner) {
+            console.log(`   Owner: ${chalk.blue(epic.owner)}`);
+          }
+
+          if (epic.tickets && epic.tickets.length > 0) {
+            console.log(chalk.gray(`   Tickets (${epic.tickets.length}):`));
+            epic.tickets.forEach((ticket: Ticket, ticketIndex: number) => {
+              const ticketStatusColor = getTicketStatusColor(ticket.status);
+              const ticketBadge = chalk[ticketStatusColor](` ${ticket.status} `);
+              const ticketBranchBadge = ticket.branch ? chalk.magenta(` [${ticket.branch}]`) : '';
+              const priorityBadge = ticket.priority ? chalk.gray(` [${ticket.priority}]`) : '';
+              const points = ticket.points ? chalk.gray(` (${ticket.points}pts)`) : '';
+
+              console.log(`     ${ticketIndex + 1}. ${ticket.title}${ticketBranchBadge} ${ticketBadge}${priorityBadge}${points}`);
+            });
+          }
+          console.log('');
+        });
+
+        const totalTickets = backlog.epics.reduce((sum, epic) => sum + (epic.tickets?.length || 0), 0);
+        console.log(chalk.bold.green(`✓ Total: ${backlog.epics.length} epics, ${totalTickets} tickets\n`));
+        return;
+      } catch (error) {
+        console.error(chalk.bold.red('\n✗ Error loading master backlog:'));
+        console.error(chalk.red(error instanceof Error ? error.message : 'Unknown error'));
+        process.exit(1);
+      }
+    }
     try {
       const backlog = await BacklogParser.loadBacklog(options.file);
 
@@ -495,6 +550,29 @@ program
 
     } catch (error) {
       console.error(chalk.bold.red('\n✗ Error updating backlog:'));
+      console.error(chalk.red(error instanceof Error ? error.message : 'Unknown error'));
+      process.exit(1);
+    }
+  });
+
+program
+  .command('sync')
+  .description('Sync current branch backlog to master backlog')
+  .option('-f, --file <path>', 'Path to backlog YAML file', 'backlog.yaml')
+  .action(async (options) => {
+    try {
+      const branchBacklog = await BacklogParser.loadBacklog(options.file);
+      const currentBranch = MasterBacklogManager.getCurrentBranch();
+      
+      console.log(chalk.cyan(`\n🔄 Syncing branch "${currentBranch}" to master backlog...\n`));
+      
+      MasterBacklogManager.syncToMaster(branchBacklog);
+      
+      console.log(chalk.green(`✓ Synced ${branchBacklog.epics.length} epics to master backlog`));
+      console.log(chalk.gray(`  Master location: ${MasterBacklogManager.getMasterPath()}\n`));
+      
+    } catch (error) {
+      console.error(chalk.bold.red('\n✗ Error syncing to master:'));
       console.error(chalk.red(error instanceof Error ? error.message : 'Unknown error'));
       process.exit(1);
     }
