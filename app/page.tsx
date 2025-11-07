@@ -314,6 +314,106 @@ export default function Home() {
 
       {activeTab === "backlog" && (
         <>
+          {backlog.unassignedTickets && backlog.unassignedTickets.length > 0 && (
+            <div style={{ marginTop: "3rem" }}>
+              <h2 style={{ marginBottom: "1rem", color: "#666" }}>
+                Unassigned Tickets ({backlog.unassignedTickets.length})
+              </h2>
+              <div className="tickets">
+                {backlog.unassignedTickets.map((ticket, ticketIndex) => (
+                  <div key={ticket.id} className="ticket" style={{ borderLeft: "4px solid #999" }}>
+                    <div className="ticket-header">
+                      <div>
+                        <span className="ticket-title">
+                          {ticketIndex + 1}. {ticket.title}
+                        </span>
+                        <span className="ticket-id">{ticket.id}</span>
+                        {ticket.branch && (
+                          <span style={{ fontSize: "0.75rem", color: "#666", marginLeft: "0.5rem" }}>
+                            [{ticket.branch}]
+                          </span>
+                        )}
+                      </div>
+                      <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
+                        <span className={`status-badge status-${ticket.status}`}>
+                          {ticket.status}
+                        </span>
+                        {ticket.status === "todo" && (
+                          <button
+                            className="action-btn start-btn"
+                            onClick={() => updateStatus(ticket.id, "in-progress")}
+                            title="Start working on this ticket"
+                          >
+                            ▶
+                          </button>
+                        )}
+                        {ticket.status === "in-progress" && (
+                          <button
+                            className="action-btn complete-btn"
+                            onClick={() => updateStatus(ticket.id, "done")}
+                            title="Mark as complete"
+                          >
+                            ✓
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                    {ticket.description && (
+                      <div>
+                        <button
+                          onClick={() => toggleDescription(ticket.id)}
+                          style={{
+                            background: "none",
+                            border: "none",
+                            color: "#0066cc",
+                            cursor: "pointer",
+                            padding: "0.25rem 0",
+                            fontSize: "0.9rem",
+                            display: "flex",
+                            alignItems: "center",
+                            gap: "0.25rem",
+                          }}
+                        >
+                          {expandedDescriptions[ticket.id] ? "▼" : "▶"} Description
+                        </button>
+                        {expandedDescriptions[ticket.id] && (
+                          <div style={{ marginTop: "0.5rem", color: "#666", whiteSpace: "pre-wrap" }}>
+                            {ticket.description}
+                          </div>
+                        )}
+                      </div>
+                    )}
+                    {ticket.assignee && (
+                      <div style={{ marginTop: "0.5rem", fontSize: "0.9rem" }}>
+                        <strong>Assignee:</strong> {ticket.assignee}
+                      </div>
+                    )}
+                    {ticket.priority && (
+                      <div style={{ marginTop: "0.25rem", fontSize: "0.9rem" }}>
+                        <strong>Priority:</strong> {ticket.priority}
+                      </div>
+                    )}
+                    {ticket.points && (
+                      <div style={{ marginTop: "0.25rem", fontSize: "0.9rem" }}>
+                        <strong>Points:</strong> {ticket.points}
+                      </div>
+                    )}
+                    {ticket.createdAt && (
+                      <div style={{ fontSize: "0.85rem", color: "#666", marginTop: "0.25rem" }}>
+                        Created: {new Date(ticket.createdAt).toLocaleString()}
+                      </div>
+                    )}
+                    {ticket.approvedAt && (
+                      <div style={{ fontSize: "0.85rem", color: "#666", marginTop: "0.25rem" }}>
+                        Approved: {new Date(ticket.approvedAt).toLocaleString()}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
           {backlog.epics
             .filter(epic => !hideCompleted || (epic.status !== "completed" && epic.status !== "archived"))
             .map((epic, epicIndex) => (
@@ -770,107 +870,6 @@ export default function Home() {
               ))}
             </div>
           )}
-        </div>
-      )}
-
-      {/* Unassigned Tickets Section */}
-      {backlog.unassignedTickets && backlog.unassignedTickets.length > 0 && (
-        <div style={{ marginTop: "3rem" }}>
-          <h2 style={{ marginBottom: "1rem", color: "#666" }}>
-            Unassigned Tickets ({backlog.unassignedTickets.length})
-          </h2>
-          <div className="tickets">
-            {backlog.unassignedTickets.map((ticket, ticketIndex) => (
-              <div key={ticket.id} className="ticket" style={{ borderLeft: "4px solid #999" }}>
-                <div className="ticket-header">
-                  <div>
-                    <span className="ticket-title">
-                      {ticketIndex + 1}. {ticket.title}
-                    </span>
-                    <span className="ticket-id">{ticket.id}</span>
-                    {ticket.branch && (
-                      <span style={{ fontSize: "0.75rem", color: "#666", marginLeft: "0.5rem" }}>
-                        [{ticket.branch}]
-                      </span>
-                    )}
-                  </div>
-                  <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
-                    <span className={`status-badge status-${ticket.status}`}>
-                      {ticket.status}
-                    </span>
-                    {ticket.status === "todo" && (
-                      <button
-                        className="action-btn start-btn"
-                        onClick={() => updateStatus(ticket.id, "in-progress")}
-                        title="Start working on this ticket"
-                      >
-                        ▶
-                      </button>
-                    )}
-                    {ticket.status === "in-progress" && (
-                      <button
-                        className="action-btn complete-btn"
-                        onClick={() => updateStatus(ticket.id, "done")}
-                        title="Mark as complete"
-                      >
-                        ✓
-                      </button>
-                    )}
-                  </div>
-                </div>
-                {ticket.description && (
-                  <div>
-                    <button
-                      onClick={() => toggleDescription(ticket.id)}
-                      style={{
-                        background: "none",
-                        border: "none",
-                        color: "#0066cc",
-                        cursor: "pointer",
-                        padding: "0.25rem 0",
-                        fontSize: "0.9rem",
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "0.25rem",
-                      }}
-                    >
-                      {expandedDescriptions[ticket.id] ? "▼" : "▶"} Description
-                    </button>
-                    {expandedDescriptions[ticket.id] && (
-                      <div style={{ marginTop: "0.5rem", color: "#666", whiteSpace: "pre-wrap" }}>
-                        {ticket.description}
-                      </div>
-                    )}
-                  </div>
-                )}
-                {ticket.assignee && (
-                  <div style={{ marginTop: "0.5rem", fontSize: "0.9rem" }}>
-                    <strong>Assignee:</strong> {ticket.assignee}
-                  </div>
-                )}
-                {ticket.priority && (
-                  <div style={{ marginTop: "0.25rem", fontSize: "0.9rem" }}>
-                    <strong>Priority:</strong> {ticket.priority}
-                  </div>
-                )}
-                {ticket.points && (
-                  <div style={{ marginTop: "0.25rem", fontSize: "0.9rem" }}>
-                    <strong>Points:</strong> {ticket.points}
-                  </div>
-                )}
-                {ticket.createdAt && (
-                  <div style={{ fontSize: "0.85rem", color: "#666", marginTop: "0.25rem" }}>
-                    Created: {new Date(ticket.createdAt).toLocaleString()}
-                  </div>
-                )}
-                {ticket.approvedAt && (
-                  <div style={{ fontSize: "0.85rem", color: "#666", marginTop: "0.25rem" }}>
-                    Approved: {new Date(ticket.approvedAt).toLocaleString()}
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
         </div>
       )}
 
