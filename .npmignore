@@ -21,6 +21,7 @@ docs/
 
 # Next.js app (not needed for CLI)
 app/
+.next/
 next.config.js
 next-env.d.ts
 
@@ -29,3 +30,13 @@ attached_assets/
 
 # Config
 .config/
+
+# Explicitly exclude everything except what we need
+*
+
+# Then explicitly include what we DO need
+!bin/
+!dist/
+!package.json
+!README.md
+!LICENSE
