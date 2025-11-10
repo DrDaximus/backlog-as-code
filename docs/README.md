@@ -165,6 +165,33 @@ The modular design supports various workflow commands:
 - `bac ai-execute` - View AI-assigned tasks
 - `bac sync` - Sync branch backlog to master backlog
 
+## AI Integration
+
+To get the most out of BAC when working with AI assistants (like Replit's AI), add these custom instructions to your AI configuration:
+
+```
+## CRITICAL: File Modification Rules
+⚠️  NEVER propose direct edits to these files:
+- backlog.yaml
+- proposals.yaml
+- rejected.yaml
+
+These files have warning headers and are ONLY modified via CLI commands:
+- Use 'npx bac propose-ticket' to suggest new work
+- Use 'npx bac propose-epic' to suggest new epics
+- Use 'npx bac update' to change statuses
+- Use 'npx bac approve-ticket' or 'npx bac approve-epic' to merge proposals
+- Use 'npx bac reject' to reject proposals
+- Guide users to use CLI commands for all backlog modifications
+
+If you propose edits to these files, they will fail due to the warning headers.
+```
+
+This ensures the AI:
+- Uses proper validation and provenance tracking
+- Maintains data integrity through CLI commands
+- Follows the proposal workflow instead of direct edits
+
 ## Development
 
 Run the CLI in development mode:
