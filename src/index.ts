@@ -34,11 +34,7 @@ program
       }
 
       if (filteredEpics.length === 0) {
-        if (currentBranch) {
-          console.log(chalk.yellow(`No epics found for the current branch "${currentBranch}".`));
-        } else {
-          console.log(chalk.yellow('No epics found in backlog or matching filter criteria.'));
-        }
+        console.log(chalk.yellow('No epics found in backlog or matching filter criteria.'));
         return;
       }
 
@@ -61,10 +57,6 @@ program
         if (epic.tickets && epic.tickets.length > 0) {
           // Filter tickets based on options
           let filteredTickets = epic.tickets;
-
-          if (currentBranch) {
-            filteredTickets = filteredTickets.filter(ticket => ticket.branch === currentBranch);
-          }
 
           if (options.hideDone) {
             filteredTickets = filteredTickets.filter(ticket => ticket.status !== 'done');
