@@ -136,6 +136,40 @@ npx bac propose-epic "Epic Title" "Epic description" --owner="human"
 **Epic statuses**: `planned`, `active`, `completed`, `archived`  
 **Priorities**: `low`, `medium`, `high`, `critical`
 
+## AI Assistant Configuration
+
+To get the most out of BAC when working with AI assistants (like Replit's AI), add these custom instructions to your AI configuration:
+
+```
+## CRITICAL: File Modification Rules
+⚠️ NEVER propose direct edits to these files:
+- backlog.yaml
+- proposals.yaml
+- rejected.yaml
+
+These files have warning headers and are ONLY modified via CLI commands:
+- Use 'npx bac propose-ticket' to suggest new work
+- Use 'npx bac propose-epic' to suggest new epics
+- Use 'npx bac update' to change statuses
+- Use 'npx bac approve-ticket' or 'npx bac approve-epic' to merge proposals
+- Use 'npx bac reject' to reject proposals
+- Guide users to use CLI commands for all backlog modifications
+
+If you propose edits to these files, they will fail due to the warning headers.
+```
+
+**How to add these instructions:**
+
+1. In Replit, click on the AI settings (⚙️ icon in the AI panel)
+2. Find the "Custom Instructions" or "AI Configuration" section
+3. Paste the above instructions
+4. Save the configuration
+
+This ensures the AI:
+- Uses proper validation and provenance tracking
+- Maintains data integrity through CLI commands
+- Follows the proposal workflow instead of direct edits
+
 ## Full Documentation
 
 For complete usage instructions, see:
