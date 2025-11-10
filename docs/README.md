@@ -16,8 +16,26 @@ BAC allows you to version-control your product backlog alongside your code, maki
 ## Installation
 
 ```bash
-npm install
+npm install -g backlog-as-code
 ```
+
+Or use with npx (no installation required):
+
+```bash
+npx backlog-as-code <command>
+```
+
+## Quick Start
+
+### Initialize a new backlog
+
+Create a new backlog in your current directory:
+
+```bash
+npx bac init
+```
+
+This creates an empty `backlog.yaml` file that you can start using.
 
 ## Usage
 
