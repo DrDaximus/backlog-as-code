@@ -1,6 +1,6 @@
 {
   "name": "backlog-as-code",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "description": "A declarative product management CLI tool for humans and AI where backlogs live and breathe in your repo.",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -22,8 +22,7 @@
   "scripts": {
     "start": "ts-node src/index.ts",
     "list": "ts-node src/index.ts list",
-    "build:cli": "tsc -p tsconfig.cli.json",
-    "prebuild:cli": "rm -rf dist",
+    "build:cli": "rm -rf dist && tsc -p tsconfig.cli.json",
     "watch:cli": "tsc -p tsconfig.cli.json --watch",
     "dev": "next dev -p 5000 -H 0.0.0.0",
     "build": "next build",
