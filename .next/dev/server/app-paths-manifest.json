@@ -1,5 +1,4 @@
 {
-  "/api/approve-ticket/route": "app/api/approve-ticket/route.js",
   "/api/backlog/route": "app/api/backlog/route.js",
   "/api/proposals/route": "app/api/proposals/route.js",
   "/page": "app/page.js"
