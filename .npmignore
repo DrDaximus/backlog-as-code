@@ -3,17 +3,20 @@
 src/
 tsconfig.json
 tsconfig.cli.json
+*.tsbuildinfo
 
 # Next.js and web UI
 app/
 .next/
 next-env.d.ts
 next.config.js
+next.config.ts
 
 # Development files
 *.test.ts
 *.spec.ts
-tsconfig.tsbuildinfo
+**/__tests__/
+coverage/
 
 # Documentation assets
 attached_assets/
@@ -24,6 +27,8 @@ docs/
 .gitignore
 .replit
 replit.md
+replit.nix
+.config/
 
 # Backlog files (users create their own)
 backlog.yaml
@@ -31,5 +36,11 @@ proposals.yaml
 rejected.yaml
 .bacignore
 
-# Dependencies
+# Dependencies and lock files
 node_modules/
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# Build artifacts
+.turbo/
