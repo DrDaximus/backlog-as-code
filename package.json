@@ -7,6 +7,12 @@
   "bin": {
     "bac": "./bin/bac.js"
   },
+  "files": [
+    "dist/",
+    "bin/",
+    "README.md",
+    "LICENSE"
+  ],
   "repository": {
     "type": "git",
     "url": "https://github.com/drdaximus/backlog-as-code.git"
