@@ -179,12 +179,55 @@ npx bac approve-epic <EPIC-ID>
 
 ### `reject` - Reject a Proposal
 
-Reject a proposed epic or ticket.
+Reject a proposed epic or ticket and move it to the rejected proposals file for reference.
 
 **Usage:**
 ```bash
 npx bac reject <ID>
 ```
+
+**Examples:**
+```bash
+# Reject a proposed epic
+npx bac reject EPIC-007
+
+# Reject with a reason
+npx bac reject TICKET-042 --reason "Duplicate of TICKET-039"
+
+# Reject as AI
+npx bac reject EPIC-008 --rejected-by ai --reason "Out of scope for current iteration"
+```
+
+**Options:**
+- `-r, --reason <text>`: Reason for rejection
+- `--rejected-by <who>`: Who rejected it - "ai" or "human" (default: "human")
+
+**Note:** Rejected proposals are saved to `rejected.yaml` for future reference, preserving all original context and provenance information.
+
+### `list-rejected` - View Rejected Proposals
+
+View all previously rejected epics and tickets with their rejection reasons and original context.
+
+**Usage:**
+```bash
+npx bac list-rejected
+```
+
+**With custom file:**
+```bash
+npx bac list-rejected --file path/to/rejected.yaml
+```
+
+**Output includes:**
+- Rejected epic and ticket titles with IDs
+- Who rejected them and when
+- Rejection reasons (if provided)
+- Original descriptions and metadata
+- Branch information
+- Original creation provenance (who created, when, source)
+- Target epic ID for rejected tickets
+
+This helps maintain a historical record of why certain proposals were not accepted, which can be valuable for future planning and avoiding duplicate proposals.
 
 ### `update` - Change Status
 
@@ -299,6 +342,25 @@ epics:
    - Review completed work
    - Update epic statuses as needed
    - Plan next iteration
+
+### Proposal Review Workflow
+
+1. **Proposal Creation:**
+   - Propose new work: `npx bac propose-ticket EPIC-001 "Feature title" "Description"`
+   - Or propose epic: `npx bac propose-epic "Epic title" "Description"`
+
+2. **Review Proposals:**
+   - View pending proposals: `npx bac list-proposals`
+   - Review details, provenance, and context
+
+3. **Decision:**
+   - Approve: `npx bac approve-ticket TICKET-XXX` or `npx bac approve-epic EPIC-XXX`
+   - Reject: `npx bac reject TICKET-XXX --reason "Duplicate work"`
+
+4. **Historical Reference:**
+   - Review rejected items: `npx bac list-rejected`
+   - Learn from past decisions
+   - Avoid duplicate proposals
 
 ### Dogfooding Pattern
 

@@ -45,6 +45,20 @@ npx bac list
 npx ts-node src/index.ts list --file path/to/your/backlog.yaml
 ```
 
+### Reject proposals
+
+Reject proposed epics or tickets:
+```bash
+npx bac reject EPIC-007 --reason "Out of scope"
+```
+
+### View rejected proposals
+
+See all rejected proposals with their reasons:
+```bash
+npx bac list-rejected
+```
+
 ### Filter the backlog view
 
 Hide completed epics:
@@ -109,13 +123,21 @@ The CLI automatically validates your backlog file against predefined schemas:
 
 If validation fails, you'll receive clear error messages indicating what needs to be fixed.
 
-## Future Commands
+## Available Commands
 
-The modular design allows for easy addition of new commands:
+The modular design supports various workflow commands:
 
-- `bac update` - Update ticket status or fields
-- `bac propose` - Suggest new tickets based on patterns
-- `bac sync` - Sync with external project management tools
+- `bac list` - View backlog with filtering options
+- `bac propose-epic` - Propose a new epic for review
+- `bac propose-ticket` - Propose a new ticket for review
+- `bac list-proposals` - View all pending proposals
+- `bac approve-epic` - Approve a proposed epic
+- `bac approve-ticket` - Approve a proposed ticket
+- `bac reject` - Reject a proposal with optional reason
+- `bac list-rejected` - View all rejected proposals
+- `bac update` - Update ticket or epic status
+- `bac ai-execute` - View AI-assigned tasks
+- `bac sync` - Sync branch backlog to master backlog
 
 ## Development
 
