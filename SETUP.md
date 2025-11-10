@@ -7,36 +7,36 @@ This project uses **Backlog as Code (BAC)** for managing the product backlog.
 
 ### View Backlog
 ```bash
-npx bac list
-npx bac list --hide-completed --hide-done  # Show only active work
+npx bacli list
+npx bacli list --hide-completed --hide-done  # Show only active work
 ```
 
 ### Propose New Work
 ```bash
 # Propose a new ticket
-npx bac propose-ticket <EPIC-ID> "Title" "Description" --assignee="ai" --priority="high"
+npx bacli propose-ticket <EPIC-ID> "Title" "Description" --assignee="ai" --priority="high"
 
 # Propose a new epic
-npx bac propose-epic "Epic Title" "Epic description" --owner="human"
+npx bacli propose-epic "Epic Title" "Epic description" --owner="human"
 ```
 
 ### Review & Approve Proposals
 ```bash
-npx bac list-proposals
-npx bac approve-ticket TICKET-XXX
-npx bac approve-epic EPIC-XXX
-npx bac reject TICKET-XXX --reason "Duplicate work"
+npx bacli list-proposals
+npx bacli approve-ticket TICKET-XXX
+npx bacli approve-epic EPIC-XXX
+npx bacli reject TICKET-XXX --reason "Duplicate work"
 ```
 
 ### Update Status
 ```bash
-npx bac update TICKET-XXX done
-npx bac update EPIC-XXX active
+npx bacli update TICKET-XXX done
+npx bacli update EPIC-XXX active
 ```
 
 ### View AI Tasks
 ```bash
-npx bac ai-execute
+npx bacli ai-execute
 ```
 
 ## CRITICAL: File Modification Rules
@@ -50,10 +50,10 @@ These files have warning headers and are ONLY modified via CLI commands. Always 
 
 ## Workflow for AI
 
-1. **Check backlog**: `npx bac list` or `npx bac ai-execute`
+1. **Check backlog**: `npx bacli list` or `npx bacli ai-execute`
 2. **Read ticket details** from backlog.yaml to understand requirements
 3. **Implement the work**
-4. **Update status**: `npx bac update TICKET-XXX done`
+4. **Update status**: `npx bacli update TICKET-XXX done`
 
 ### Proposing New Work
 

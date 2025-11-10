@@ -40,24 +40,24 @@ Displays all epics and tickets in a formatted, color-coded view.
 
 **Usage:**
 ```bash
-npx bac list
+npx bacli list
 ```
 
 **With custom file:**
 ```bash
-npx bac list --file path/to/backlog.yaml
+npx bacli list --file path/to/backlog.yaml
 ```
 
 **Filter options:**
 ```bash
 # Hide completed epics
-npx bac list --hide-completed
+npx bacli list --hide-completed
 
 # Hide done tickets
-npx bac list --hide-done
+npx bacli list --hide-done
 
 # Show only active work (combine both filters)
-npx bac list --hide-completed --hide-done
+npx bacli list --hide-completed --hide-done
 ```
 
 **Output includes:**
@@ -73,16 +73,16 @@ Propose a new ticket for review before adding it to the backlog.
 
 **Usage:**
 ```bash
-npx bac propose-ticket <EPIC-ID> <title> <description>
+npx bacli propose-ticket <EPIC-ID> <title> <description>
 ```
 
 **Examples:**
 ```bash
 # Propose a ticket for an existing epic
-npx bac propose-ticket EPIC-005 "Build static landing page" "Create a simple static landing page explaining BAC, its benefits, and how to get started. Deploy on Replit Static Deployments." --assignee="human" --priority="low" --points=3 --created-by="human"
+npx bacli propose-ticket EPIC-005 "Build static landing page" "Create a simple static landing page explaining BAC, its benefits, and how to get started. Deploy on Replit Static Deployments." --assignee="human" --priority="low" --points=3 --created-by="human"
 
 # Propose a ticket without an epic (will go to unassigned tickets)
-npx bac propose-ticket none "Setup CI/CD pipeline" "Configure automated testing and deployment" --assignee="ai" --priority="high"
+npx bacli propose-ticket none "Setup CI/CD pipeline" "Configure automated testing and deployment" --assignee="ai" --priority="high"
 ```
 
 **Options:**
@@ -100,13 +100,13 @@ Propose a new epic for review before adding it to the backlog.
 
 **Usage:**
 ```bash
-npx bac propose-epic <title> <description>
+npx bacli propose-epic <title> <description>
 ```
 
 **Examples:**
 ```bash
 # Propose a new epic
-npx bac propose-epic "Public Release Readiness" "Prepare the project for public release with documentation and examples" --owner="human" --created-by="human"
+npx bacli propose-epic "Public Release Readiness" "Prepare the project for public release with documentation and examples" --owner="human" --created-by="human"
 ```
 
 **Options:**
@@ -120,7 +120,7 @@ View all proposed epics and tickets that are pending approval.
 
 **Usage:**
 ```bash
-npx bac list-proposals
+npx bacli list-proposals
 ```
 
 ### `approve-ticket` - Approve a Proposed Ticket
@@ -129,7 +129,7 @@ Approve a proposed ticket and merge it into the backlog.
 
 **Usage:**
 ```bash
-npx bac approve-ticket <TICKET-ID>
+npx bacli approve-ticket <TICKET-ID>
 ```
 
 ### `approve-epic` - Approve a Proposed Epic
@@ -138,7 +138,7 @@ Approve a proposed epic and merge it into the backlog.
 
 **Usage:**
 ```bash
-npx bac approve-epic <EPIC-ID>
+npx bacli approve-epic <EPIC-ID>
 ```
 
 ### `reject` - Reject a Proposal
@@ -147,19 +147,19 @@ Reject a proposed epic or ticket and move it to the rejected proposals file for 
 
 **Usage:**
 ```bash
-npx bac reject <ID>
+npx bacli reject <ID>
 ```
 
 **Examples:**
 ```bash
 # Reject a proposed epic
-npx bac reject EPIC-007
+npx bacli reject EPIC-007
 
 # Reject with a reason
-npx bac reject TICKET-042 --reason "Duplicate of TICKET-039"
+npx bacli reject TICKET-042 --reason "Duplicate of TICKET-039"
 
 # Reject as AI
-npx bac reject EPIC-008 --rejected-by ai --reason "Out of scope for current iteration"
+npx bacli reject EPIC-008 --rejected-by ai --reason "Out of scope for current iteration"
 ```
 
 **Options:**
@@ -174,12 +174,12 @@ View all previously rejected epics and tickets with their rejection reasons and 
 
 **Usage:**
 ```bash
-npx bac list-rejected
+npx bacli list-rejected
 ```
 
 **With custom file:**
 ```bash
-npx bac list-rejected --file path/to/rejected.yaml
+npx bacli list-rejected --file path/to/rejected.yaml
 ```
 
 **Output includes:**
@@ -199,7 +199,7 @@ Synchronizes `.bacignore` patterns to your local git exclude file, keeping backl
 
 **Usage:**
 ```bash
-npx bac sync-git
+npx bacli sync-git
 ```
 
 **What it does:**
@@ -233,19 +233,19 @@ Updates the status of any ticket or epic.
 
 **Usage:**
 ```bash
-npx bac update <TICKET-ID> <new-status>
+npx bacli update <TICKET-ID> <new-status>
 ```
 
 **Examples:**
 ```bash
 # Mark a ticket as in-progress
-npx bac update TICKET-003 in-progress
+npx bacli update TICKET-003 in-progress
 
 # Mark an epic as completed
-npx bac update EPIC-001 completed
+npx bacli update EPIC-001 completed
 
 # Mark a ticket as done
-npx bac update TICKET-005 done
+npx bacli update TICKET-005 done
 ```
 
 **Valid Ticket Statuses:**
@@ -266,12 +266,12 @@ Shows all tickets assigned to "ai" with status "todo" - ready for AI execution.
 
 **Usage:**
 ```bash
-npx bac ai-execute
+npx bacli ai-execute
 ```
 
 **Dry run mode (preview only):**
 ```bash
-npx bac ai-execute --dry-run
+npx bacli ai-execute --dry-run
 ```
 
 **Output includes:**
@@ -483,9 +483,9 @@ npx bac list
 
 Run any command with `--help`:
 ```bash
-npx bac --help
-npx bac list --help
-npx bac update --help
+npx bacli --help
+npx bacli list --help
+npx bacli update --help
 ```
 
 ---

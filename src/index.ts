@@ -12,7 +12,7 @@ import YAML from 'yaml';
 const program = new Command();
 
 program
-  .name('bac')
+  .name('bacli')
   .description('Backlog as Code - Manage your product backlog in YAML')
   .version('1.0.0');
 
@@ -153,7 +153,7 @@ program
       console.log(chalk.bold.green('💡 Next steps:'));
       console.log('1. Review the ticket descriptions above');
       console.log('2. Implement the required changes');
-      console.log('3. Use `npx bac update <TICKET-ID> done` to mark tickets complete\n');
+      console.log('3. Use `npx bacli update <TICKET-ID> done` to mark tickets complete\n');
 
     } catch (error) {
       console.error(chalk.bold.red('\n✗ Error executing AI tickets:'));
@@ -972,9 +972,9 @@ For complete usage instructions, see:
       }
 
       console.log(chalk.bold.cyan('\n📋 Next Steps:'));
-      console.log(chalk.gray('1. Run "npx bac sync-git" to configure git exclusions'));
+      console.log(chalk.gray('1. Run "npx bacli sync-git" to configure git exclusions'));
       console.log(chalk.gray('2. Configure your AI assistant with .bac-instructions (see SETUP.md)'));
-      console.log(chalk.gray('3. Run "npx bac list" to view your backlog\n'));
+      console.log(chalk.gray('3. Run "npx bacli list" to view your backlog\n'));
 
     } catch (error) {
       console.error(chalk.red('✗ Error initializing backlog:'));
