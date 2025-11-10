@@ -22,26 +22,11 @@ program
   .option('-f, --file <path>', 'Path to backlog YAML file', 'backlog.yaml')
   .option('--hide-completed', 'Hide completed epics')
   .option('--hide-done', 'Hide done tickets')
-  .option('--current-branch', 'Show only items from current git branch')
   .action(async (options) => {
     try {
       const backlog = await BacklogParser.loadBacklog(options.file);
 
-      let currentBranch: string | undefined;
-      if (options.currentBranch) {
-        try {
-          const { execSync } = require('child_process');
-          currentBranch = execSync('git rev-parse --abbrev-ref HEAD', { encoding: 'utf-8' }).trim();
-        } catch (error) {
-          console.error(chalk.yellow('⚠ Could not determine current git branch'));
-        }
-      }
-
       let filteredEpics = backlog.epics;
-
-      if (currentBranch) {
-        filteredEpics = filteredEpics.filter(epic => epic.branch === currentBranch);
-      }
 
       // Filter epics based on options
       if (options.hideCompleted) {
@@ -116,9 +101,6 @@ program
       // Calculate totals based on filtered results
       const totalTickets = filteredEpics.reduce((sum, epic) => {
         let tickets = epic.tickets || [];
-        if (currentBranch) {
-          tickets = tickets.filter(t => t.branch === currentBranch);
-        }
         if (options.hideDone) {
           tickets = tickets.filter(t => t.status !== 'done');
         }

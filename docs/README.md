@@ -174,7 +174,7 @@ This syncs your `.bacignore` patterns to `.git/info/exclude`, keeping backlog fi
 
 The modular design supports various workflow commands:
 
-- `bac list` - View backlog with filtering options (`--hide-completed`, `--hide-done`, `--current-branch`)
+- `bac list` - View backlog with filtering options (`--hide-completed`, `--hide-done`)
 - `bac propose-epic` - Propose a new epic for review
 - `bac propose-ticket` - Propose a new ticket for review
 - `bac list-proposals` - View all pending proposals
@@ -184,7 +184,6 @@ The modular design supports various workflow commands:
 - `bac list-rejected` - View all rejected proposals
 - `bac update` - Update ticket or epic status
 - `bac ai-execute` - View AI-assigned tasks
-- `bac sync` - Sync branch backlog to master backlog
 
 ## AI Integration
 
