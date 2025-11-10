@@ -1,5 +1,6 @@
 
 {
+  "extends": null,
   "compilerOptions": {
     "target": "ES2020",
     "module": "commonjs",
@@ -16,10 +17,10 @@
     "declarationMap": true,
     "sourceMap": true,
     "noEmit": false,
-    "incremental": true
+    "incremental": false
   },
   "include": [
-    "src/**/*"
+    "src/**/*.ts"
   ],
   "exclude": [
     "node_modules",
