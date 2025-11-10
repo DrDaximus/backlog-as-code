@@ -5,6 +5,8 @@ import chalk from 'chalk';
 import { BacklogParser } from './parser';
 import { ProposalGenerator } from './proposal-generator';
 import type { Epic, Ticket } from './schema';
+import fs from 'fs';
+import path from 'path';
 
 const program = new Command();
 
@@ -350,9 +352,6 @@ program
   .option('-b, --backlog <path>', 'Path to backlog YAML file', 'backlog.yaml')
   .action(async (id: string, options) => {
     try {
-      const fs = require('fs');
-      const YAML = require('yaml');
-
       const proposals = await ProposalGenerator.loadProposals(options.proposals);
       const backlog = await BacklogParser.loadBacklog(options.backlog);
 
@@ -418,9 +417,6 @@ program
   .option('-b, --backlog <path>', 'Path to backlog YAML file', 'backlog.yaml')
   .action(async (id: string, options) => {
     try {
-      const fs = require('fs');
-      const YAML = require('yaml');
-
       const proposals = await ProposalGenerator.loadProposals(options.proposals);
       const backlog = await BacklogParser.loadBacklog(options.backlog);
 
@@ -624,13 +620,42 @@ program
       }
 
       // Write back to file
-      const fs = require('fs');
-      const YAML = require('yaml');
       const updatedYaml = YAML.stringify(backlog);
       fs.writeFileSync(options.file, updatedYaml, 'utf-8');
 
     } catch (error) {
       console.error(chalk.bold.red('\n✗ Error updating backlog:'));
+      console.error(chalk.red(error instanceof Error ? error.message : 'Unknown error'));
+      process.exit(1);
+    }
+  });
+
+program
+  .command('init')
+  .description('Initialize a new backlog in the current directory')
+  .action(() => {
+    try {
+      const backlogPath = path.resolve('backlog.yaml');
+      const templatePath = path.resolve(__dirname, '..', 'backlog.template.yaml');
+
+      if (fs.existsSync(backlogPath)) {
+        console.log(chalk.yellow('⚠ backlog.yaml already exists'));
+        return;
+      }
+
+      if (!fs.existsSync(templatePath)) {
+        console.error(chalk.red('✗ Template file not found'));
+        process.exit(1);
+      }
+
+      // Read template and ensure it has the warning header
+      const templateContent = fs.readFileSync(templatePath, 'utf-8');
+      fs.writeFileSync(backlogPath, templateContent, 'utf-8');
+
+      console.log(chalk.green('✓ Created backlog.yaml'));
+      console.log(chalk.gray('Run "npx bac list" to view your backlog'));
+    } catch (error) {
+      console.error(chalk.red('✗ Error initializing backlog:'));
       console.error(chalk.red(error instanceof Error ? error.message : 'Unknown error'));
       process.exit(1);
     }
