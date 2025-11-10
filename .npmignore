@@ -1,31 +1,28 @@
 
-# Source files
-src/
-app/
-attached_assets/
+# Keep dist directory (built files)
+!dist/
 
-# Config files
-.replit
-replit.md
-tsconfig.json
-tsconfig.cli.json
-tsconfig.tsbuildinfo
-tsconfig.cli.tsbuildinfo
+# Exclude source files
+src/
+tsconfig*.json
+*.tsbuildinfo
+
+# Exclude Next.js files
+app/
+.next/
 next.config.js
 next-env.d.ts
 
-# Build artifacts (Next.js)
-.next/
+# Exclude development files
+.replit
+replit.md
+attached_assets/
 
-# Data files
+# Exclude backlog management files
 backlog.yaml
 proposals.yaml
 rejected.yaml
 .bacignore
 
-# Docs
+# Exclude docs (can include if you want)
 docs/
-
-# Git
-.git/
-.gitignore
