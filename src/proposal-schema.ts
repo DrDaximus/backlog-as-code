@@ -41,7 +41,8 @@ export const ProposalsSchema = z.object({
   proposedTickets: z.array(ProposedTicketSchema).default([]),
 });
 
-// Export types
+// Export schemas and types
+export { ProvenanceSchema };
 export type Provenance = z.infer<typeof ProvenanceSchema>;
 export type ProposedTicket = z.infer<typeof ProposedTicketSchema>;
 export type ProposedEpic = z.infer<typeof ProposedEpicSchema>;
