@@ -117,6 +117,8 @@ backlog-as-code/
 │   ├── parser.ts      # YAML parsing and file reading
 │   └── schema.ts      # Zod schemas for validation
 ├── backlog.yaml       # Your backlog file
+├── proposals.yaml     # Pending epic and ticket proposals
+├── rejected.yaml      # Rejected proposals with reasons
 ├── .bacignore         # Git exclusion patterns for backlog files
 ├── package.json
 ├── tsconfig.json
