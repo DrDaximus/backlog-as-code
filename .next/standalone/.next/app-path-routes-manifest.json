@@ -1,0 +1,12 @@
+{
+  "/_global-error/page": "/_global-error",
+  "/_not-found/page": "/_not-found",
+  "/api/approve-epic/route": "/api/approve-epic",
+  "/api/approve-ticket/route": "/api/approve-ticket",
+  "/api/backlog/route": "/api/backlog",
+  "/api/check-updates/route": "/api/check-updates",
+  "/api/proposals/route": "/api/proposals",
+  "/api/reject/route": "/api/reject",
+  "/api/update/route": "/api/update",
+  "/page": "/"
+}

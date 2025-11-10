@@ -1,0 +1,104 @@
+{
+  "version": 3,
+  "pages404": true,
+  "caseSensitive": false,
+  "basePath": "",
+  "redirects": [
+    {
+      "source": "/:path+/",
+      "destination": "/:path+",
+      "internal": true,
+      "priority": true,
+      "statusCode": 308,
+      "regex": "^(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))/$"
+    }
+  ],
+  "headers": [],
+  "rewrites": {
+    "beforeFiles": [],
+    "afterFiles": [],
+    "fallback": []
+  },
+  "dynamicRoutes": [],
+  "staticRoutes": [
+    {
+      "page": "/",
+      "regex": "^/(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/(?:/)?$"
+    },
+    {
+      "page": "/_global-error",
+      "regex": "^/_global\\-error(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/_global\\-error(?:/)?$"
+    },
+    {
+      "page": "/_not-found",
+      "regex": "^/_not\\-found(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/_not\\-found(?:/)?$"
+    },
+    {
+      "page": "/api/approve-epic",
+      "regex": "^/api/approve\\-epic(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/approve\\-epic(?:/)?$"
+    },
+    {
+      "page": "/api/approve-ticket",
+      "regex": "^/api/approve\\-ticket(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/approve\\-ticket(?:/)?$"
+    },
+    {
+      "page": "/api/backlog",
+      "regex": "^/api/backlog(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/backlog(?:/)?$"
+    },
+    {
+      "page": "/api/check-updates",
+      "regex": "^/api/check\\-updates(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/check\\-updates(?:/)?$"
+    },
+    {
+      "page": "/api/proposals",
+      "regex": "^/api/proposals(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/proposals(?:/)?$"
+    },
+    {
+      "page": "/api/reject",
+      "regex": "^/api/reject(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/reject(?:/)?$"
+    },
+    {
+      "page": "/api/update",
+      "regex": "^/api/update(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/update(?:/)?$"
+    }
+  ],
+  "dataRoutes": [],
+  "rsc": {
+    "header": "rsc",
+    "varyHeader": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch",
+    "prefetchHeader": "next-router-prefetch",
+    "didPostponeHeader": "x-nextjs-postponed",
+    "contentTypeHeader": "text/x-component",
+    "suffix": ".rsc",
+    "prefetchSuffix": ".prefetch.rsc",
+    "prefetchSegmentHeader": "next-router-segment-prefetch",
+    "prefetchSegmentSuffix": ".segment.rsc",
+    "prefetchSegmentDirSuffix": ".segments",
+    "clientParamParsing": false,
+    "dynamicRSCPrerender": false
+  },
+  "rewriteHeaders": {
+    "pathHeader": "x-nextjs-rewritten-path",
+    "queryHeader": "x-nextjs-rewritten-query"
+  }
+}

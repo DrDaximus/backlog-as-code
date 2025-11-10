@@ -1,0 +1,62 @@
+{
+  "name": "backlog-as-code",
+  "version": "1.0.0",
+  "description": "A declarative product management CLI tool for humans and AI where backlogs live and breathe in your repo.",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "bin": {
+    "bac": "./bin/bac.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/drdaximus/backlog-as-code.git"
+  },
+  "homepage": "https://github.com/drdaximus/backlog-as-code#readme",
+  "bugs": {
+    "url": "https://github.com/drdaximus/backlog-as-code/issues"
+  },
+  "scripts": {
+    "start": "ts-node src/index.ts",
+    "list": "ts-node src/index.ts list",
+    "build:cli": "tsc -p tsconfig.cli.json",
+    "prebuild:cli": "rm -rf dist",
+    "watch:cli": "tsc -p tsconfig.cli.json --watch",
+    "dev": "next dev -p 5000 -H 0.0.0.0",
+    "build": "next build",
+    "next-start": "next start -p 5000 -H 0.0.0.0",
+    "prepublishOnly": "npm run build:cli"
+  },
+  "keywords": [
+    "backlog",
+    "project-management",
+    "agile",
+    "scrum",
+    "yaml",
+    "cli",
+    "typescript",
+    "ai",
+    "productivity",
+    "planning",
+    "cli",
+    "yaml",
+    "project-management"
+  ],
+  "author": "Your Name <carl@@constructive-endeavours.com>",
+  "license": "MIT",
+  "dependencies": {
+    "chalk": "^4.1.2",
+    "commander": "^11.1.0",
+    "yaml": "^2.8.1",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.24",
+    "@types/react": "^19.2.2",
+    "@types/react-dom": "^19.2.2",
+    "next": "^16.0.1",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.9.3"
+  }
+}

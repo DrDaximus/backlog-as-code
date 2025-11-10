@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "functions": {
+    "/api/approve-epic": {},
+    "/api/approve-ticket": {},
+    "/api/backlog": {},
+    "/api/reject": {},
+    "/api/proposals": {}
+  }
+}
