@@ -1,0 +1,11 @@
+
+# BAC-specific ignore patterns
+# These files are excluded from git via CLI commands, but remain readable by AI
+
+# Backlog files (single source of truth, not branch-specific)
+backlog.yaml
+proposals.yaml
+rejected.yaml
+
+# Branch-specific backlog files
+backlog-*.yaml

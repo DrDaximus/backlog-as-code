@@ -263,6 +263,22 @@ program
   });
 
 program
+  .command('sync-git')
+  .description('Sync .bacignore patterns to git exclude file')
+  .action(async () => {
+    try {
+      const { BacGit } = await import('./bac-git.js');
+      BacGit.syncGitExclude();
+      console.log(chalk.green('✓ Synced .bacignore patterns to .git/info/exclude'));
+      console.log(chalk.gray('Backlog files are now excluded from git but readable by AI\n'));
+    } catch (error) {
+      console.error(chalk.bold.red('\n✗ Error syncing git exclude:'));
+      console.error(chalk.red(error instanceof Error ? error.message : 'Unknown error'));
+      process.exit(1);
+    }
+  });
+
+program
   .command('list-proposals')
   .description('List all proposed epics and tickets')
   .option('-f, --file <path>', 'Path to proposals YAML file', 'proposals.yaml')

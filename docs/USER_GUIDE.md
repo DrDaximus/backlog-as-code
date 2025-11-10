@@ -282,6 +282,22 @@ npx bac ai-execute --dry-run
 - Priority levels
 - Descriptions and next steps
 
+## Git Integration
+
+BAC uses a custom `.bacignore` file to keep backlog files out of version control while allowing AI to read them.
+
+**Why not use `.gitignore`?**
+- Files in `.gitignore` are hidden from Replit's AI Assistant
+- Backlog files need to be readable by AI for intelligent assistance
+- `.bacignore` excludes files from git via `.git/info/exclude` instead
+
+**Setup:**
+```bash
+npx bac sync-git
+```
+
+This syncs `.bacignore` patterns to your local git exclude file. Run this once after cloning or when updating `.bacignore`.
+
 ## Backlog File Structure
 
 Your `backlog.yaml` file should follow this format:

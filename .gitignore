@@ -3,6 +3,5 @@ dist/
 *.log
 .DS_Store
 
-# Proposals are ephemeral per-branch
-proposals.yaml
-backlog.yaml
+# Backlog files are managed via .bacignore instead of .gitignore
+# This allows AI to read them while keeping them out of version control
