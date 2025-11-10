@@ -7,6 +7,7 @@ import { ProposalGenerator } from './proposal-generator';
 import type { Epic, Ticket } from './schema';
 import fs from 'fs';
 import path from 'path';
+import YAML from 'yaml';
 
 const program = new Command();
 
