@@ -55,16 +55,80 @@ These files have warning headers and are ONLY modified via CLI commands. Always 
 3. **Implement the work**
 4. **Update status**: `npx bac update TICKET-XXX done`
 
-When proposing new work:
-1. Use `npx bac propose-ticket` or `npx bac propose-epic`
-2. Guide the human to review with `npx bac list-proposals`
-3. Human approves/rejects the proposal
+### Proposing New Work
+
+When you identify new work that needs to be done:
+
+1. **Propose the ticket with proper structure**:
+```bash
+npx bac propose-ticket EPIC-001 \
+  "Add user authentication" \
+  "Implement JWT-based authentication with login/logout endpoints" \
+  --assignee="ai" \
+  --priority="high" \
+  --points=8
+```
+
+2. **Guide the human to review**:
+```bash
+npx bac list-proposals
+```
+
+3. **Human approves or rejects**:
+```bash
+npx bac approve-ticket TICKET-XXX
+# or
+npx bac reject TICKET-XXX --reason "Duplicate of TICKET-005"
+```
+
+### Example: Proposing a New Epic
+
+```bash
+npx bac propose-epic \
+  "User Management System" \
+  "Complete user management including authentication, authorization, and profile management" \
+  --owner="human"
+```
 
 ## File Structure
 
 - `backlog.yaml` - Main backlog (gitignored, AI-readable)
 - `proposals.yaml` - Pending proposals awaiting approval
 - `rejected.yaml` - Historical record of rejected proposals
+
+## Proposal Structure
+
+When proposing new work, follow this structure:
+
+### Proposing a Ticket
+```bash
+npx bac propose-ticket EPIC-XXX "Ticket Title" "Detailed description" \
+  --assignee="ai" \
+  --priority="high" \
+  --points=5
+```
+
+**Required fields:**
+- Epic ID (must match an existing epic)
+- Title (short, descriptive)
+- Description (detailed work explanation)
+
+**Optional fields:**
+- `--assignee`: Who will work on it (use "ai" for AI tasks)
+- `--priority`: `low`, `medium`, `high`, or `critical` (default: `medium`)
+- `--points`: Story points as a number
+
+### Proposing an Epic
+```bash
+npx bac propose-epic "Epic Title" "Epic description" --owner="human"
+```
+
+**Required fields:**
+- Title (short, descriptive)
+- Description (what this epic will achieve)
+
+**Optional fields:**
+- `--owner`: Who owns the epic (default: `human`)
 
 ## Valid Status Values
 
