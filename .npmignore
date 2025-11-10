@@ -1,46 +1,31 @@
 
-# Source files (compiled output in dist/ is included)
+# Source files (not needed in published package)
 src/
-tsconfig.json
-tsconfig.cli.json
-*.tsbuildinfo
-
-# Next.js and web UI
-app/
-.next/
-next-env.d.ts
-next.config.js
-next.config.ts
+*.ts
+!*.d.ts
 
 # Development files
-*.test.ts
-*.spec.ts
-**/__tests__/
-coverage/
-
-# Documentation assets
-attached_assets/
-docs/
-
-# Git and IDE
-.git/
-.gitignore
+tsconfig*.json
 .replit
-replit.md
 replit.nix
-.config/
+replit.md
 
-# Backlog files (users create their own)
+# Backlog files (not needed in published package)
 backlog.yaml
 proposals.yaml
 rejected.yaml
 .bacignore
 
-# Dependencies and lock files
-node_modules/
-package-lock.json
-yarn.lock
-pnpm-lock.yaml
+# Documentation (include README.md but exclude others)
+docs/
 
-# Build artifacts
-.turbo/
+# Next.js app (not needed for CLI)
+app/
+next.config.js
+next-env.d.ts
+
+# Assets
+attached_assets/
+
+# Config
+.config/
