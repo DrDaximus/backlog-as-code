@@ -1,6 +1,6 @@
 {
   "name": "bac",
-  "version": "1.1.2",
+  "version": "1.0.0",
   "description": "A declarative product management CLI tool for humans and AI where backlogs live and breathe in your repo.",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
