@@ -51,13 +51,13 @@ customInstructions = """
 This is a "Backlog as Code" CLI tool for managing product backlogs in YAML.
 
 ## Backlog Access
-The backlog.yaml file contains the current project state but is gitignored.
-When relevant to the conversation, autonomously read it using: cat backlog.yaml
+The backlog.yaml, proposals.yaml, and rejected.yaml files contain project state.
+These files are gitignored but readable by AI.
+When relevant to the conversation, read these files directly to understand context.
 
 ## Key Principles
 - All planning discussions should reference the backlog schema
 - Proposals go through validation before merging to backlog
-- Branch isolation keeps work separated
 - AI can be assigned tickets via assignee: "ai"
 
 ## CRITICAL: File Modification Rules
@@ -66,9 +66,13 @@ When relevant to the conversation, autonomously read it using: cat backlog.yaml
 - proposals.yaml
 - rejected.yaml
 
-These files are ONLY modified via CLI commands. Instead:
+These files have warning headers and are ONLY modified via CLI commands:
 - Use 'npx bac propose-ticket' to suggest new work
+- Use 'npx bac propose-epic' to suggest new epics
 - Use 'npx bac update' to change statuses
-- Use 'npx bac approve-ticket' to merge proposals
+- Use 'npx bac approve-ticket' or 'npx bac approve-epic' to merge proposals
+- Use 'npx bac reject' to reject proposals
 - Guide users to use CLI commands for all backlog modifications
+
+If you propose edits to these files, they will fail due to the warning headers.
 """
