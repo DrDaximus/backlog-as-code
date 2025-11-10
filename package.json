@@ -28,7 +28,8 @@
     "dev": "next dev -p 5000 -H 0.0.0.0",
     "build": "next build",
     "next-start": "next start -p 5000 -H 0.0.0.0",
-    "prepublishOnly": "npm run build:cli"
+    "prepublishOnly": "npm run build:cli",
+    "postinstall": "node -e \"try { const fs = require('fs'); const path = require('path'); const setupPath = path.join(__dirname, 'SETUP.md'); if (fs.existsSync(setupPath)) { console.log('\\n📋 BAC installed! See SETUP.md for AI assistant configuration.\\n'); console.log('Initialize your backlog: npx bac init\\n'); } } catch(e) {}\""
   },
   "keywords": [
     "backlog",
