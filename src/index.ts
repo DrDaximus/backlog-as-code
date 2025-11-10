@@ -489,6 +489,76 @@ program
   });
 
 program
+  .command('list-rejected')
+  .description('List all rejected epics and tickets')
+  .option('-f, --file <path>', 'Path to rejected YAML file', 'rejected.yaml')
+  .action(async (options) => {
+    try {
+      const rejected = await ProposalGenerator.loadRejected(options.file);
+
+      console.log(chalk.bold.red('\n🚫 Rejected Proposals'));
+      console.log(chalk.gray(`Last updated: ${rejected.lastUpdated}\n`));
+
+      if (rejected.rejectedEpics.length === 0 && rejected.rejectedTickets.length === 0) {
+        console.log(chalk.yellow('No rejected proposals found.\n'));
+        return;
+      }
+
+      if (rejected.rejectedEpics.length > 0) {
+        console.log(chalk.bold('Rejected Epics:'));
+        rejected.rejectedEpics.forEach((epic, index) => {
+          const branchBadge = epic.branch ? chalk.magenta(` [${epic.branch}]`) : '';
+          console.log(`\n${index + 1}. ${chalk.bold(epic.title)}${branchBadge}`);
+          console.log(`   ID: ${chalk.cyan(epic.id)}`);
+          console.log(`   Rejected by: ${epic.rejectedBy} at ${epic.rejectedAt}`);
+          if (epic.rejectionReason) {
+            console.log(`   Reason: ${chalk.yellow(epic.rejectionReason)}`);
+          }
+          if (epic.description) {
+            console.log(`   ${chalk.gray(epic.description)}`);
+          }
+          console.log(`   Originally created by: ${epic.provenance.createdBy} at ${epic.provenance.createdAt}`);
+          if (epic.provenance.source) {
+            console.log(`   Source: ${epic.provenance.source}`);
+          }
+        });
+        console.log('');
+      }
+
+      if (rejected.rejectedTickets.length > 0) {
+        console.log(chalk.bold('Rejected Tickets:'));
+        rejected.rejectedTickets.forEach((ticket, index) => {
+          const branchBadge = ticket.branch ? chalk.magenta(` [${ticket.branch}]`) : '';
+          console.log(`\n${index + 1}. ${chalk.bold(ticket.title)}${branchBadge}`);
+          console.log(`   ID: ${chalk.cyan(ticket.id)}`);
+          console.log(`   Rejected by: ${ticket.rejectedBy} at ${ticket.rejectedAt}`);
+          if (ticket.rejectionReason) {
+            console.log(`   Reason: ${chalk.yellow(ticket.rejectionReason)}`);
+          }
+          if (ticket.description) {
+            console.log(`   ${chalk.gray(ticket.description)}`);
+          }
+          if (ticket.targetEpicId) {
+            console.log(`   Target Epic: ${ticket.targetEpicId}`);
+          }
+          console.log(`   Originally created by: ${ticket.provenance.createdBy} at ${ticket.provenance.createdAt}`);
+          if (ticket.provenance.source) {
+            console.log(`   Source: ${ticket.provenance.source}`);
+          }
+        });
+        console.log('');
+      }
+
+      console.log(chalk.bold.red(`✓ Total: ${rejected.rejectedEpics.length} rejected epics, ${rejected.rejectedTickets.length} rejected tickets\n`));
+
+    } catch (error) {
+      console.error(chalk.bold.red('\n✗ Error loading rejected proposals:'));
+      console.error(chalk.red(error instanceof Error ? error.message : 'Unknown error'));
+      process.exit(1);
+    }
+  });
+
+program
   .command('update')
   .description('Update a ticket or epic status')
   .argument('<id>', 'Ticket or Epic ID to update')
