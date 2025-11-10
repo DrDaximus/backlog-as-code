@@ -51,14 +51,16 @@ export class ProvenanceValidator {
     providedBranch?: string
   ): Provenance {
     // Use provided branch or auto-detect current branch
-    let branch = providedBranch;
-    if (!branch) {
+    let branch: string;
+    if (providedBranch) {
+      branch = providedBranch;
+    } else {
       const { execSync } = require('child_process');
-      branch = 'main';
       try {
         branch = execSync('git rev-parse --abbrev-ref HEAD', { encoding: 'utf-8' }).trim();
       } catch {
         // Fallback to main if not in git repo
+        branch = 'main';
       }
     }
 
