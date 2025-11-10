@@ -1,5 +1,5 @@
 {
-  "name": "bac",
+  "name": "bacli",
   "version": "1.0.0",
   "description": "A declarative product management CLI tool for humans and AI where backlogs live and breathe in your repo.",
   "main": "dist/index.js",
