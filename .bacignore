@@ -7,5 +7,3 @@ backlog.yaml
 proposals.yaml
 rejected.yaml
 
-# Branch-specific backlog files
-backlog-*.yaml

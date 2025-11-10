@@ -1,0 +1,6 @@
+{
+  "version": 3,
+  "sources": [],
+  "sections": [
+    {"offset": {"line": 4, "column": 0}, "map": {"version":3,"sources":["file:///home/runner/workspace/app/layout.js"],"sourcesContent":["\"use strict\";\nObject.defineProperty(exports, \"__esModule\", { value: true });\nexports.metadata = void 0;\nexports.default = RootLayout;\nconst jsx_runtime_1 = require(\"react/jsx-runtime\");\nrequire(\"./globals.css\");\nexports.metadata = {\n    title: 'Backlog as Code',\n    description: 'Visual interface for your backlog',\n};\nfunction RootLayout({ children, }) {\n    return ((0, jsx_runtime_1.jsx)(\"html\", { lang: \"en\", children: (0, jsx_runtime_1.jsx)(\"body\", { children: children }) }));\n}\n"],"names":[],"mappings":"AACA,OAAO,cAAc,CAAC,SAAS,cAAc;IAAE,OAAO;AAAK;AAC3D,QAAQ,QAAQ,GAAG,KAAK;AACxB,QAAQ,OAAO,GAAG;AAClB,MAAM;;4CACE;;AACR,QAAQ,QAAQ,GAAG;IACf,OAAO;IACP,aAAa;AACjB;AACA,SAAS,WAAW,EAAE,QAAQ,EAAG;IAC7B,OAAQ,CAAC,GAAG,cAAc,GAAG,EAAE,QAAQ;QAAE,MAAM;QAAM,UAAU,CAAC,GAAG,cAAc,GAAG,EAAE,QAAQ;YAAE,UAAU;QAAS;IAAG;AAC1H","debugId":null}}]
+}
