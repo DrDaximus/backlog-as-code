@@ -267,7 +267,7 @@ program
   .description('Sync .bacignore patterns to git exclude file')
   .action(async () => {
     try {
-      const { BacGit } = await import('./bac-git.js');
+      const { BacGit } = await import('./bac-git');
       BacGit.syncGitExclude();
       console.log(chalk.green('✓ Synced .bacignore patterns to .git/info/exclude'));
       console.log(chalk.gray('Backlog files are now excluded from git but readable by AI\n'));
