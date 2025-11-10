@@ -24,6 +24,6 @@ rejected.yaml
 .bacignore
 
 # Documentation
-!docs/
 !README.md
 !SETUP.md
+!.bac-instructions

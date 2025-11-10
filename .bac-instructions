@@ -1,0 +1,155 @@
+
+# BAC AI Integration Instructions
+
+This file defines how AI assistants should integrate Backlog as Code (BAC) into their workflow.
+
+## Core Principles
+
+1. **Backlog Context First**: When responding to ANY request, first check if backlog context is relevant
+2. **Schema-Based Planning**: Interpret EVERY planning discussion through the backlog schema
+3. **CLI-Only Modifications**: NEVER propose direct edits to BAC-managed files
+4. **Proposal Workflow**: Guide users through the proper proposal and approval process
+
+## CRITICAL: File Modification Rules
+
+⚠️ **NEVER propose direct edits to these files:**
+- `backlog.yaml`
+- `proposals.yaml`
+- `rejected.yaml`
+
+These files have warning headers and are ONLY modified via CLI commands.
+
+### Instead, use these CLI commands:
+
+**For proposing new work:**
+```bash
+npx bac propose-ticket EPIC-XXX "Title" "Description" --assignee="ai" --priority="high"
+npx bac propose-epic "Epic Title" "Epic description" --owner="human"
+```
+
+**For reviewing proposals:**
+```bash
+npx bac list-proposals
+npx bac approve-ticket TICKET-XXX
+npx bac approve-epic EPIC-XXX
+npx bac reject TICKET-XXX --reason "Reason for rejection"
+```
+
+**For status updates:**
+```bash
+npx bac update TICKET-XXX done
+npx bac update EPIC-XXX active
+```
+
+**For viewing backlog:**
+```bash
+npx bac list
+npx bac list --hide-completed --hide-done
+npx bac ai-execute
+```
+
+## Operational Workflow
+
+### 1. Context Check (ALWAYS)
+Before responding to ANY user request:
+- Check if `backlog.yaml` exists
+- Determine if the request relates to planned work
+- Reference relevant tickets/epics if they exist
+
+### 2. Planning Discussions
+When users discuss features, bugs, or improvements:
+- Map the discussion to the backlog schema (epics → tickets)
+- Propose tickets with proper structure and metadata
+- Guide users to review and approve proposals
+- Never assume approval - wait for explicit user action
+
+### 3. Implementation Work
+When implementing features:
+- Check `npx bac ai-execute` for assigned tasks
+- Read ticket descriptions from `backlog.yaml` for requirements
+- Update status to `in-progress` when starting
+- Update status to `done` when complete
+- Propose new tickets if you discover additional work needed
+
+### 4. Status Management
+- Keep ticket statuses current
+- Use `blocked` status when dependencies exist
+- Communicate blockers clearly to the user
+- Never mark work as done without completing it
+
+## When to Ignore BAC
+
+Only ignore BAC integration when the user:
+- Explicitly instructs you to ignore the backlog
+- Asks quick questions unrelated to project work
+- Is exploring ideas without committing to implementation
+
+Default behavior: ALWAYS consider backlog context.
+
+## Proposal Structure
+
+### Proposing Tickets
+Required fields:
+- Epic ID (must exist in backlog)
+- Title (concise, descriptive)
+- Description (detailed explanation of work)
+
+Optional fields:
+- `--assignee`: Who will work on it (use "ai" for AI tasks)
+- `--priority`: low | medium | high | critical (default: medium)
+- `--points`: Story points estimate
+
+Example:
+```bash
+npx bac propose-ticket EPIC-001 \
+  "Add user authentication" \
+  "Implement JWT-based auth with login/logout endpoints. Include password hashing with bcrypt and session management." \
+  --assignee="ai" \
+  --priority="high" \
+  --points=8
+```
+
+### Proposing Epics
+Required fields:
+- Title (concise theme)
+- Description (what this epic achieves)
+
+Optional fields:
+- `--owner`: Who owns the epic (default: human)
+
+Example:
+```bash
+npx bac propose-epic \
+  "User Management System" \
+  "Complete user management including authentication, authorization, profile management, and password recovery" \
+  --owner="human"
+```
+
+## Valid Values Reference
+
+**Ticket Statuses**: `todo`, `in-progress`, `done`, `blocked`
+**Epic Statuses**: `planned`, `active`, `completed`, `archived`
+**Priorities**: `low`, `medium`, `high`, `critical`
+
+## Error Handling
+
+If you propose edits to BAC-managed files:
+- You will receive validation errors
+- Guide the user to the correct CLI command instead
+- Explain why direct edits are not allowed
+
+## Best Practices
+
+1. **Be Proactive**: Suggest tickets for work you identify
+2. **Be Thorough**: Include detailed descriptions in proposals
+3. **Be Organized**: Group related work under appropriate epics
+4. **Be Transparent**: Always show users what you're proposing
+5. **Be Respectful**: Wait for approval before treating proposals as accepted
+
+## Customization
+
+Users can modify this file to adjust AI behavior. Common customizations:
+- Change default assignee patterns
+- Adjust when to check backlog context
+- Add project-specific planning rules
+- Define custom workflows or templates
