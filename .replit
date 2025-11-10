@@ -45,3 +45,18 @@ externalPort = 80
 [[ports]]
 localPort = 37055
 externalPort = 3000
+[ai]
+customInstructions = """
+# Project Context
+This is a "Backlog as Code" CLI tool for managing product backlogs in YAML.
+
+## Backlog Access
+The backlog.yaml file contains the current project state but is gitignored.
+When relevant to the conversation, autonomously read it using: cat backlog.yaml
+
+## Key Principles
+- All planning discussions should reference the backlog schema
+- Proposals go through validation before merging to backlog
+- Branch isolation keeps work separated
+- AI can be assigned tickets via assignee: "ai"
+"""
