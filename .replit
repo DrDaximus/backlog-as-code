@@ -59,4 +59,16 @@ When relevant to the conversation, autonomously read it using: cat backlog.yaml
 - Proposals go through validation before merging to backlog
 - Branch isolation keeps work separated
 - AI can be assigned tickets via assignee: "ai"
+
+## CRITICAL: File Modification Rules
+⚠️  NEVER propose direct edits to these files:
+- backlog.yaml
+- proposals.yaml
+- rejected.yaml
+
+These files are ONLY modified via CLI commands. Instead:
+- Use 'npx bac propose-ticket' to suggest new work
+- Use 'npx bac update' to change statuses
+- Use 'npx bac approve-ticket' to merge proposals
+- Guide users to use CLI commands for all backlog modifications
 """
