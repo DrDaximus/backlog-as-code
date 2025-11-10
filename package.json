@@ -1,7 +1,7 @@
 {
   "name": "backlog-as-code",
   "version": "1.0.0",
-  "description": "A CLI tool for managing product backlogs as version-controlled YAML files with AI-powered proposal generation",
+  "description": "A declarative product management CLI tool for humans and AI where backlogs live and breathe in your repo.",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "bin": {
@@ -9,11 +9,11 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/yourusername/backlog-as-code.git"
+    "url": "https://github.com/drdaximus/backlog-as-code.git"
   },
-  "homepage": "https://github.com/yourusername/backlog-as-code#readme",
+  "homepage": "https://github.com/drdaximus/backlog-as-code#readme",
   "bugs": {
-    "url": "https://github.com/yourusername/backlog-as-code/issues"
+    "url": "https://github.com/drdaximus/backlog-as-code/issues"
   },
   "scripts": {
     "start": "ts-node src/index.ts",
@@ -41,7 +41,7 @@
     "yaml",
     "project-management"
   ],
-  "author": "Your Name <your.email@example.com>",
+  "author": "Your Name <carl@@constructive-endeavours.com>",
   "license": "MIT",
   "dependencies": {
     "chalk": "^4.1.2",
