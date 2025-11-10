@@ -59,6 +59,15 @@ See all rejected proposals with their reasons:
 npx bac list-rejected
 ```
 
+### Sync git exclusions
+
+Set up `.bacignore` patterns in your local git exclude file:
+```bash
+npx bac sync-git
+```
+
+This is a one-time setup step that makes git ignore your backlog files locally while keeping them readable by AI.
+
 ### Filter the backlog view
 
 Hide completed epics:
@@ -122,6 +131,23 @@ The CLI automatically validates your backlog file against predefined schemas:
 - **Priorities**: `low`, `medium`, `high`, `critical`
 
 If validation fails, you'll receive clear error messages indicating what needs to be fixed.
+
+## Git Integration
+
+BAC uses a custom `.bacignore` file to keep backlog files out of version control while allowing AI to read them.
+
+### Why not use `.gitignore`?
+- Files in `.gitignore` are hidden from Replit's AI Assistant
+- Backlog files need to be readable by AI for intelligent assistance
+- `.bacignore` excludes files from git via `.git/info/exclude` instead
+
+### Setup
+Run this command once after cloning or when updating `.bacignore`:
+```bash
+npx bac sync-git
+```
+
+This syncs your `.bacignore` patterns to `.git/info/exclude`, keeping backlog files local without affecting `.gitignore`.
 
 ## Available Commands
 

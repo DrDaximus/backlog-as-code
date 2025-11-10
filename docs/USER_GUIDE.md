@@ -6,6 +6,7 @@ Welcome to **Backlog as Code (BAC)** - a CLI tool for managing your product back
 
 - [Getting Started](#getting-started)
 - [Commands](#commands)
+- [Git Integration](#git-integration)
 - [Backlog File Structure](#backlog-file-structure)
 - [Workflows](#workflows)
 - [Tips & Best Practices](#tips--best-practices)
@@ -228,6 +229,40 @@ npx bac list-rejected --file path/to/rejected.yaml
 - Target epic ID for rejected tickets
 
 This helps maintain a historical record of why certain proposals were not accepted, which can be valuable for future planning and avoiding duplicate proposals.
+
+### `sync-git` - Sync Git Exclusions
+
+Synchronizes `.bacignore` patterns to your local git exclude file, keeping backlog files out of version control while allowing AI to read them.
+
+**Usage:**
+```bash
+npx bac sync-git
+```
+
+**What it does:**
+- Reads patterns from `.bacignore` file
+- Writes them to `.git/info/exclude` (local git ignore)
+- Keeps backlog files readable by AI Assistant
+- Prevents merge conflicts from backlog changes
+
+**When to run:**
+- After cloning the repository for the first time
+- After updating `.bacignore` patterns
+- When setting up BAC in a new environment
+
+**Why use `.bacignore` instead of `.gitignore`?**
+- Files in `.gitignore` are hidden from Replit's AI Assistant
+- Backlog files need to be readable by AI for intelligent assistance
+- `.bacignore` excludes files from git via `.git/info/exclude` instead
+- This keeps your backlog local while maintaining AI context
+
+**Example `.bacignore`:**
+```
+# BAC-specific ignore patterns
+backlog.yaml
+proposals.yaml
+rejected.yaml
+```
 
 ### `update` - Change Status
 
