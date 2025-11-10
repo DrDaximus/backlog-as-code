@@ -8,10 +8,8 @@
     "bac": "./bin/bac.js"
   },
   "files": [
-    "dist/",
-    "bin/",
-    "README.md",
-    "LICENSE"
+    "dist",
+    "bin"
   ],
   "repository": {
     "type": "git",

@@ -1,36 +1,31 @@
 
-# Source files (not needed in published package)
+# Source files
 src/
-*.ts
-!*.d.ts
+app/
+attached_assets/
 
-# Development files
-tsconfig*.json
+# Config files
 .replit
-replit.nix
 replit.md
+tsconfig.json
+tsconfig.cli.json
+tsconfig.tsbuildinfo
+tsconfig.cli.tsbuildinfo
+next.config.js
+next-env.d.ts
 
-# Backlog files (not needed in published package)
+# Build artifacts (Next.js)
+.next/
+
+# Data files
 backlog.yaml
 proposals.yaml
 rejected.yaml
 .bacignore
 
-# Documentation (include README.md but exclude others)
+# Docs
 docs/
 
-# Next.js app (not needed for CLI)
-app/
-.next/
-next.config.js
-next-env.d.ts
-
-# Assets
-attached_assets/
-
-# Config
-.config/
-
-# Git files
-.git
+# Git
+.git/
 .gitignore
