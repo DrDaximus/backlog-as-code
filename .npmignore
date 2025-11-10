@@ -1,0 +1,35 @@
+
+# Source files (compiled output in dist/ is included)
+src/
+tsconfig.json
+tsconfig.cli.json
+
+# Next.js and web UI
+app/
+.next/
+next-env.d.ts
+next.config.js
+
+# Development files
+*.test.ts
+*.spec.ts
+tsconfig.tsbuildinfo
+
+# Documentation assets
+attached_assets/
+docs/
+
+# Git and IDE
+.git/
+.gitignore
+.replit
+replit.md
+
+# Backlog files (users create their own)
+backlog.yaml
+proposals.yaml
+rejected.yaml
+.bacignore
+
+# Dependencies
+node_modules/

@@ -2,16 +2,21 @@
   "name": "backlog-as-code",
   "version": "1.0.0",
   "description": "A CLI tool for managing product backlogs in YAML files",
-  "main": "src/index.ts",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
   "bin": {
     "bac": "./bin/bac.js"
   },
   "scripts": {
     "start": "ts-node src/index.ts",
     "list": "ts-node src/index.ts list",
+    "build:cli": "tsc -p tsconfig.cli.json",
+    "prebuild:cli": "rm -rf dist",
+    "watch:cli": "tsc -p tsconfig.cli.json --watch",
     "dev": "next dev -p 5000 -H 0.0.0.0",
     "build": "next build",
-    "next-start": "next start -p 5000 -H 0.0.0.0"
+    "next-start": "next start -p 5000 -H 0.0.0.0",
+    "prepublishOnly": "npm run build:cli"
   },
   "keywords": [
     "backlog",
