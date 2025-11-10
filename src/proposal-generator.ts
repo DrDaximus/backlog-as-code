@@ -1,9 +1,10 @@
 import { ProposalsSchema, type Proposals, type ProposedTicket, type ProposedEpic } from './proposal-schema';
+import { RejectedProposalsSchema, type RejectedProposals, type RejectedEpic, type RejectedTicket } from './rejection-schema';
 import { BacklogParser } from './parser';
 import fs from 'fs';
 import path from 'path';
 import YAML from 'yaml';
-import { ProvenanceValidator } from './provenance-validator'; // Assuming ProvenanceValidator is in a separate file
+import { ProvenanceValidator } from './provenance-validator';
 
 export class ProposalGenerator {
   /**
@@ -47,6 +48,111 @@ export class ProposalGenerator {
     } catch (error) {
       throw new Error(`Error saving proposals: ${error instanceof Error ? error.message : 'Unknown error'}`);
     }
+  }
+
+  /**
+   * Load rejected proposals from rejected.yaml
+   */
+  static async loadRejected(filePath: string = 'rejected.yaml'): Promise<RejectedProposals> {
+    try {
+      const absolutePath = path.resolve(filePath);
+
+      if (!fs.existsSync(absolutePath)) {
+        return {
+          version: '0.1',
+          lastUpdated: new Date().toISOString(),
+          rejectedEpics: [],
+          rejectedTickets: [],
+        };
+      }
+
+      const fileContent = fs.readFileSync(absolutePath, 'utf-8');
+      const parsedYaml = YAML.parse(fileContent);
+
+      const rejected = RejectedProposalsSchema.parse(parsedYaml);
+      return rejected;
+    } catch (error) {
+      throw new Error(`Error loading rejected proposals: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    }
+  }
+
+  /**
+   * Save rejected proposals to rejected.yaml
+   */
+  static async saveRejected(rejected: RejectedProposals, filePath: string = 'rejected.yaml'): Promise<void> {
+    try {
+      const absolutePath = path.resolve(filePath);
+      rejected.lastUpdated = new Date().toISOString();
+
+      const yamlContent = YAML.stringify(rejected);
+      fs.writeFileSync(absolutePath, yamlContent, 'utf-8');
+    } catch (error) {
+      throw new Error(`Error saving rejected proposals: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    }
+  }
+
+  /**
+   * Reject a proposed ticket and move it to rejected.yaml
+   */
+  static async rejectTicket(
+    ticketId: string,
+    rejectedBy: 'ai' | 'human' = 'human',
+    rejectionReason?: string
+  ): Promise<void> {
+    const proposals = await ProposalGenerator.loadProposals();
+    const rejected = await ProposalGenerator.loadRejected();
+
+    const ticketIndex = proposals.proposedTickets.findIndex(t => t.id === ticketId);
+    if (ticketIndex === -1) {
+      throw new Error(`Proposed ticket not found: ${ticketId}`);
+    }
+
+    const proposedTicket = proposals.proposedTickets[ticketIndex];
+    
+    const rejectedTicket: RejectedTicket = {
+      ...proposedTicket,
+      rejectedAt: new Date().toISOString(),
+      rejectedBy,
+      rejectionReason,
+    };
+
+    rejected.rejectedTickets.push(rejectedTicket);
+    proposals.proposedTickets.splice(ticketIndex, 1);
+
+    await ProposalGenerator.saveRejected(rejected);
+    await ProposalGenerator.saveProposals(proposals);
+  }
+
+  /**
+   * Reject a proposed epic and move it to rejected.yaml
+   */
+  static async rejectEpic(
+    epicId: string,
+    rejectedBy: 'ai' | 'human' = 'human',
+    rejectionReason?: string
+  ): Promise<void> {
+    const proposals = await ProposalGenerator.loadProposals();
+    const rejected = await ProposalGenerator.loadRejected();
+
+    const epicIndex = proposals.proposedEpics.findIndex(e => e.id === epicId);
+    if (epicIndex === -1) {
+      throw new Error(`Proposed epic not found: ${epicId}`);
+    }
+
+    const proposedEpic = proposals.proposedEpics[epicIndex];
+    
+    const rejectedEpic: RejectedEpic = {
+      ...proposedEpic,
+      rejectedAt: new Date().toISOString(),
+      rejectedBy,
+      rejectionReason,
+    };
+
+    rejected.rejectedEpics.push(rejectedEpic);
+    proposals.proposedEpics.splice(epicIndex, 1);
+
+    await ProposalGenerator.saveRejected(rejected);
+    await ProposalGenerator.saveProposals(proposals);
   }
 
   /**

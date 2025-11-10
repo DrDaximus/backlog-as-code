@@ -1,14 +1,12 @@
 
 import { NextResponse } from 'next/server';
-import fs from 'fs';
-import YAML from 'yaml';
 import { ProposalGenerator } from '../../../src/proposal-generator';
 
 export const runtime = 'nodejs';
 
 export async function POST(request: Request) {
   try {
-    const { id } = await request.json();
+    const { id, reason, rejectedBy } = await request.json();
     
     const proposals = await ProposalGenerator.loadProposals('proposals.yaml');
     
@@ -16,14 +14,10 @@ export async function POST(request: Request) {
     const epicIndex = proposals.proposedEpics.findIndex(e => e.id === id);
     
     if (ticketIndex !== -1) {
-      proposals.proposedTickets.splice(ticketIndex, 1);
-      proposals.lastUpdated = new Date().toISOString();
-      fs.writeFileSync('proposals.yaml', YAML.stringify(proposals), 'utf-8');
+      await ProposalGenerator.rejectTicket(id, rejectedBy || 'human', reason);
       return NextResponse.json({ success: true, type: 'ticket', id });
     } else if (epicIndex !== -1) {
-      proposals.proposedEpics.splice(epicIndex, 1);
-      proposals.lastUpdated = new Date().toISOString();
-      fs.writeFileSync('proposals.yaml', YAML.stringify(proposals), 'utf-8');
+      await ProposalGenerator.rejectEpic(id, rejectedBy || 'human', reason);
       return NextResponse.json({ success: true, type: 'epic', id });
     } else {
       return NextResponse.json({ error: 'Proposed item not found' }, { status: 404 });

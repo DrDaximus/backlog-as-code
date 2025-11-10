@@ -453,27 +453,29 @@ program
   .command('reject')
   .description('Reject a proposed epic or ticket')
   .argument('<id>', 'Proposed item ID to reject')
-  .option('-p, --proposals <path>', 'Path to proposals YAML file', 'proposals.yaml')
+  .option('-r, --reason <text>', 'Reason for rejection')
+  .option('--rejected-by <who>', 'Rejected by: ai or human', 'human')
   .action(async (id: string, options) => {
     try {
-      const fs = require('fs');
-      const YAML = require('yaml');
-
-      const proposals = await ProposalGenerator.loadProposals(options.proposals);
+      const proposals = await ProposalGenerator.loadProposals();
 
       const ticketIndex = proposals.proposedTickets.findIndex(t => t.id === id);
       const epicIndex = proposals.proposedEpics.findIndex(e => e.id === id);
 
       if (ticketIndex !== -1) {
-        proposals.proposedTickets.splice(ticketIndex, 1);
-        proposals.lastUpdated = new Date().toISOString();
-        fs.writeFileSync(options.proposals, YAML.stringify(proposals), 'utf-8');
+        await ProposalGenerator.rejectTicket(id, options.rejectedBy, options.reason);
         console.log(chalk.green(`✓ Rejected proposed ticket ${id}`));
+        if (options.reason) {
+          console.log(chalk.gray(`  Reason: ${options.reason}`));
+        }
+        console.log(chalk.gray('  Moved to rejected.yaml for reference'));
       } else if (epicIndex !== -1) {
-        proposals.proposedEpics.splice(epicIndex, 1);
-        proposals.lastUpdated = new Date().toISOString();
-        fs.writeFileSync(options.proposals, YAML.stringify(proposals), 'utf-8');
+        await ProposalGenerator.rejectEpic(id, options.rejectedBy, options.reason);
         console.log(chalk.green(`✓ Rejected proposed epic ${id}`));
+        if (options.reason) {
+          console.log(chalk.gray(`  Reason: ${options.reason}`));
+        }
+        console.log(chalk.gray('  Moved to rejected.yaml for reference'));
       } else {
         console.error(chalk.red(`✗ Proposed item not found: ${id}`));
         process.exit(1);
